@@ -13580,6 +13580,44 @@ body.gtBoardOn #racePos { display: none !important }
   body.inRace #mobileSignals button.activeCmd::after { color: #182313 }
 }
 
+/* ---- avisos da corrida ---- */
+#gtBanner { position: fixed; left: 50%; top: 26%; transform: translate(-50%, -8px) scale(.96); z-index: 40; pointer-events: none; opacity: 0; transition: opacity .25s, transform .25s;
+  padding: 8px 22px; border-radius: 10px; background: #05080ae0; border: 1px solid #ffffff33; color: #fff; font: italic 900 clamp(22px, 4.4vw, 40px)/1.1 system-ui, -apple-system, sans-serif; letter-spacing: 1px; white-space: nowrap }
+#gtBanner.on { opacity: 1; transform: translate(-50%, 0) scale(1) }
+#gtBanner.last { background: linear-gradient(90deg, #f7f7f2, #fff); color: #0b1114; border-color: #fff }
+body:not(.inRace) #gtBanner { display: none }
+#gtWarn { position: fixed; left: 50%; top: 18%; transform: translateX(-50%); z-index: 39; pointer-events: none; opacity: 0; transition: opacity .2s;
+  padding: 5px 14px; border-radius: 8px; background: #f0a21ae6; color: #1b1100; font: 900 clamp(13px, 2vw, 17px)/1.2 system-ui, sans-serif; letter-spacing: 1.5px }
+#gtWarn.on { opacity: 1; animation: gtBlink .7s steps(2) infinite }
+@keyframes gtBlink { 50% { opacity: .55 } }
+body:not(.inRace) #gtWarn { display: none }
+#gtBoard .gtMove { font-style: normal; font-size: 16px; font-weight: 900; opacity: 0; transition: opacity .2s; align-self: center }
+#gtBoard .gtMove.on { opacity: 1 }
+#gtBoard .gtMove.up { color: #5df08a }
+#gtBoard .gtMove.down { color: #ff6a5a }
+/* ---- botões de toque escondidos no computador ---- */
+body.noTouch.inRace #touch, body.noTouch.inRace #mobileSignals { display: none !important }
+body.noTouch #gtCluster { bottom: calc(env(safe-area-inset-bottom, 0px) + 18px) }
+body.noTouch #gtBoard { bottom: calc(env(safe-area-inset-bottom, 0px) + 24px) }
+/* ---- circuitos: tempos de volta no lugar de bônus e pontos ---- */
+body.circRace #bonusPanel > small, body.circRace #bonusPanel > strong { display: none !important }
+body.circRace #bonusPanel:has(#roadHint:empty) { display: none !important }
+body.circRace #routeHUD > p { display: none !important }
+#circLaps { display: none }
+body.circRace #circLaps { display: grid; gap: 2px; margin-top: 4px; font-size: 12px; line-height: 1.25; color: #d7e1e4; font-variant-numeric: tabular-nums }
+#circLaps b { color: #d6ff60; font-size: 13px }
+#circLaps span { display: flex; justify-content: space-between; gap: 8px }
+#circLaps i { font-style: normal; color: #fff; font-weight: 700 }
+#circLaps span.pb i { color: #c77dff }
+#circLaps span.pb { animation: gtBlink .5s steps(2) 6 }
+@media (orientation: portrait) and (max-width: 600px) {
+  body.circRace #circLaps { font-size: 9px; gap: 0 } body.circRace #circLaps b { font-size: 10px }
+  body.circRace #circLaps span:last-child { display: none }
+  #gtBanner { top: 30% }
+  #gtWarn { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 168px) }
+}
+#gtBoard li.me b { color: #0b1114 }
+
 #circScreen { position: fixed; inset: 0; z-index: 60; overflow-y: auto; -webkit-overflow-scrolling: touch; background: radial-gradient(120% 80% at 80% 0%, #1d2b33 0%, #0b1013 60%, #07090b 100%); color: #eef3f5; font: 15px/1.45 system-ui, -apple-system, Segoe UI, sans-serif; padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)) }
 #circScreen[hidden], #circResult[hidden] { display: none }
 #circScreen .cWrap { max-width: 1060px; margin: 0 auto }
@@ -13789,7 +13827,7 @@ function gtUpdate(dt) {
   const show = GT.on && mode === 'race' && camMode !== 2;
   document.body.classList.toggle('gtOn', show);
   document.body.classList.toggle('gtBoardOn', show && duel && rivals.length > 1);
-  if (!show) return;
+  if (!show) { try { gtNotices() } catch (e) { } return }
   // velocímetro, marcha e giro
   const kmh = Math.round(Math.abs(v) * 3.6) + '';
   if (E.spd.textContent !== kmh) E.spd.textContent = kmh;
@@ -13829,6 +13867,8 @@ function gtUpdate(dt) {
   GT.newBest = Math.max(0, (GT.newBest || 0) - dt);
   const sub = GT.newBest > 0 ? 'Nova melhor volta! ' + gtFmt(b.t) : (dlt !== null ? 'Volta ' + gtFmt(lapT) + ' · ' : '') + (b ? 'Melhor ' + gtFmt(b.t) : (GT.lastLap ? 'Última ' + gtFmt(GT.lastLap) : '1ª volta vira a referência'));
   if (E.ds.textContent !== sub) E.ds.textContent = sub;
+  try { gtNotices() } catch (e) { }
+  try { if (typeof circHud === 'function') circHud() } catch (e) { }
   // tabela de posições do grid
   if (duel && rivals.length > 1 && performance.now() - GT.boardAt > 200) { GT.boardAt = performance.now(); gtBoard(E) }
 }
@@ -13842,16 +13882,21 @@ function gtBoard(E) {
   const small = innerWidth < 640 || innerHeight < 700;
   let pick = rows.map((r, i) => i);
   if (small) { const keep = new Set([0, me - 1, me, me + 1].filter(i => i >= 0 && i < rows.length)); pick = [...keep].sort((a, b) => a - b) }
+  const lead = rows[0];
   const html = pick.map((i, k) => {
     const r = rows[i];
     let gap = '';
-    if (!r.me) {
-      if (r.done) gap = 'chegou';
-      else { const sec = (r.s - z) / Math.max(8, (sp + r.sp) / 2); gap = Math.abs(sec) < .05 ? '0,0' : (sec > 0 ? '+' : '−') + Math.abs(sec).toFixed(1).replace('.', ',') }
+    if (i === 0) gap = r.done ? 'chegou' : 'Líder';
+    else if (r.done) gap = 'chegou';
+    else {
+      const behind = lead.s - r.s, lapsDown = length > 0 && !lead.done ? Math.floor(behind / length) : 0;
+      if (lapsDown >= 1) gap = '+' + lapsDown + (lapsDown > 1 ? ' voltas' : ' volta');
+      else { const sec = behind / Math.max(8, ((lead.me ? v : lead.sp) + (r.me ? v : r.sp)) / 2); gap = '+' + Math.max(0, sec).toFixed(1).replace('.', ',') }
     }
     const jump = k > 0 && pick[k - 1] !== i - 1 ? ' class="jump"' : '';
     return '<li' + (r.me ? ' class="me"' : jump) + '><em>' + (i + 1) + '</em><span>' + r.n + (r.car && !small ? '<small>' + r.car + '</small>' : '') + '</span><b>' + gap + '</b></li>';
   }).join('');
+  gtPosChange(me + 1);
   if (E.ol.innerHTML !== html) E.ol.innerHTML = html;
 }
 (function gtLoop() {
@@ -13885,6 +13930,55 @@ function gtPlace(E) {
   const L = Math.round(left) + 'px', T = Math.round(top) + 'px';
   if (E.c.style.left !== L) E.c.style.left = L; if (E.c.style.top !== T) E.c.style.top = T;
 }
+
+// ---------- Avisos da corrida: última volta, ganho/perda de posição, fora da pista ----------
+function gtBanner(text, cls, ms) {
+  let b = document.getElementById('gtBanner');
+  if (!b) { b = document.createElement('div'); b.id = 'gtBanner'; b.setAttribute('aria-live', 'polite'); document.body.append(b) }
+  b.textContent = text; b.className = 'on ' + (cls || '');
+  clearTimeout(GT.bannerT); GT.bannerT = setTimeout(() => { b.className = cls || '' }, ms || 2200);
+}
+function gtPosChange(pos) {
+  if (!GT.run) { GT.lastPos = pos; return }
+  if (GT.lastPos && pos !== GT.lastPos && elapsed > 4) {
+    const up = pos < GT.lastPos, E = GT.el;
+    if (E) { let t = E.bd.querySelector('.gtMove'); if (!t) { t = document.createElement('i'); t.className = 'gtMove'; E.bd.querySelector('.gtPosHead').append(t) }
+      t.textContent = up ? '▲' : '▼'; t.className = 'gtMove on ' + (up ? 'up' : 'down'); clearTimeout(GT.moveT); GT.moveT = setTimeout(() => t.className = 'gtMove', 1500) }
+  }
+  GT.lastPos = pos;
+}
+function gtNotices() {
+  if (mode !== 'race') { GT.lastLapShown = null; const w = document.getElementById('gtWarn'); if (w) w.className = ''; return }
+  const total = length > 0 ? Math.round(raceDistance() / length) : 1, lap = Math.floor(z / Math.max(1, length));
+  const key = gtKey() + '|' + total;
+  if (total > 1 && lap === total - 1 && GT.lastLapShown !== key && z < raceDistance() - 5) { GT.lastLapShown = key; gtBanner('ÚLTIMA VOLTA', 'last', 2400) }
+  if (lap < total - 1 && GT.lastLapShown === key) GT.lastLapShown = null;
+  let w = document.getElementById('gtWarn');
+  if (!w) { w = document.createElement('div'); w.id = 'gtWarn'; w.textContent = 'FORA DA PISTA'; document.body.append(w) }
+  const off = /Fora da pista/.test(document.getElementById('driverStatus')?.textContent || '');
+  const want = off ? 'on' : '';
+  if (w.className !== want) w.className = want;
+}
+// ---------- Botões de toque só em aparelhos com tela de toque ----------
+GT.forceTouch = false;
+try { GT.forceTouch = localStorage.getItem('pista-touch-ui') === '1' } catch (e) { }
+function gtTouchMode() {
+  const touch = (navigator.maxTouchPoints || 0) > 0 || 'ontouchstart' in window || matchMedia('(pointer: coarse)').matches;
+  document.body.classList.toggle('noTouch', !touch && !GT.forceTouch);
+}
+gtTouchMode(); addEventListener('resize', gtTouchMode);
+(function gtTouchToggle() {
+  const add = () => {
+    const list = document.getElementById('xMoreList'); if (!list || document.getElementById('touchToggle')) return !!list;
+    const touch = (navigator.maxTouchPoints || 0) > 0 || 'ontouchstart' in window;
+    if (touch) return true;
+    const b = document.createElement('button'); b.type = 'button'; b.id = 'touchToggle';
+    const label = () => b.textContent = 'Botões na tela durante a corrida: ' + (GT.forceTouch ? 'mostrar' : 'esconder (uso o teclado)');
+    label(); b.onclick = () => { GT.forceTouch = !GT.forceTouch; try { localStorage.setItem('pista-touch-ui', GT.forceTouch ? '1' : '0') } catch (e) { } label(); gtTouchMode() };
+    list.append(b); return true;
+  };
+  let n = 0; const iv = setInterval(() => { if (add() || ++n > 40) clearInterval(iv) }, 500);
+})();
 
 // ===================== Modo Circuitos: 4 pistas inspiradas em circuitos famosos + campeonato =====================
 // Cada circuito é descrito por curvas (início em m, comprimento em m, ângulo em graus; + = direita) e relevo.
@@ -13947,6 +14041,13 @@ function circBuild(c) {
     for (let i = Math.floor(len * .5); i < len + 14; i++) c.kout[(s0 + i) % N] = -d;
     if (!c.street && sharp > .6) for (let i = Math.floor(len * .35); i < len + 46; i++) c.grav[(s0 + i) % N] = -d;
   }
+  // marcas de freada antes das curvas fortes (lado de fora da tomada) e cones nas tangências
+  c.brk = new Int8Array(N); c.apex = [];
+  for (const [s0, len, ang] of c.turns) {
+    const sharp = Math.abs(ang) / len;
+    if (sharp > .9) for (let i = 8; i < 95; i++) c.brk[((s0 - i) % N + N) % N] = Math.sign(ang);
+    if (sharp > .6 && Math.abs(ang) >= 40) c.apex.push([s0 + len * .5, Math.sign(ang)]);
+  }
   // mapa: comprimento acumulado do desenho
   let acc = 0; c.mapLen = [0];
   for (let i = 1; i < c.map.length; i++) { acc += Math.hypot(c.map[i][0] - c.map[i - 1][0], c.map[i][1] - c.map[i - 1][1]); c.mapLen.push(acc) }
@@ -14006,8 +14107,17 @@ function drawCircuit(project, strip, origin) {
     const a = Math.max(b - 2, origin + .62), u = Math.floor(circMod(b - 1, L)) % N;
     const gv = c.grav[u];
     if (gv) strip(a, b, gv > 0 ? E + 1.9 : -E - runoff + .6, gv > 0 ? E + runoff - .6 : -E - 1.9, T(Math.floor(b / 4) % 2 ? '#cbb48b' : '#c4ac82'), .01);
+    const bd = c.brk[u];
+    if (bd && !lite) { // borracha de freada: duas faixas escuras na linha de tomada, mais fortes perto da curva
+      const lineL = -bd * E * .42, al = (night ? .10 : .16) * (.55 + .45 * rand(Math.floor(b) * 3 + 1));
+      strip(a, b, lineL - 1.05, lineL - .7, 'rgba(12,12,12,' + al.toFixed(3) + ')', .015);
+      strip(a, b, lineL + .7, lineL + 1.05, 'rgba(12,12,12,' + al.toFixed(3) + ')', .015);
+    }
     const kc = Math.floor(b / 2) % 2 ? '#d93a2f' : '#f1efe8';
-    for (const sd of [c.kin[u], c.kout[u]]) if (sd) strip(a, b, sd > 0 ? E - .18 : -E - .85, sd > 0 ? E + .85 : -E + .18, T(kc), .03);
+    for (const sd of [c.kin[u], c.kout[u]]) if (sd) {
+      strip(a, b, sd > 0 ? E - .18 : -E - .85, sd > 0 ? E + .85 : -E + .18, T(kc), .03);
+      if (!lite && rand(Math.floor(b) * 7 + sd) < .6) strip(a, b, sd > 0 ? E - .18 : -E + .02, sd > 0 ? E + .02 : -E + .18, 'rgba(20,18,18,.28)', .035); // borracha no zebra
+    }
     // pit lane e muro dos boxes à esquerda na reta principal
     const pit = u > L - 360 || u < 170;
     if (pit && !c.street) {
@@ -14059,6 +14169,7 @@ function drawCircuit(project, strip, origin) {
       if (Math.floor(s / seg) % 25 === 3) items.push({ s: s - 5, k: 'marshal', sd: -sd, seed });
     }
   }
+  for (let n = 0; n <= laps; n++) for (const [ap, d] of (c.apex || [])) { const s = n * L + ap; if (s > origin + 2 && s < far) items.push({ s, k: 'cone', sd: d, seed: Math.floor(s) }) }
   if (c.harbor) for (let s = Math.floor(far / 40) * 40; s > origin + 3; s -= 40) { const u = circMod(s, L); if (u > c.harbor[0] && u < c.harbor[1]) items.push({ s, k: 'yacht', sd: -1, seed: Math.floor(s / 40) }) }
   items.sort((p, q) => q.s - p.s);
   // muro/guard-rail contínuo (desenhado por trechos, de trás para frente, intercalado com os objetos)
@@ -14117,24 +14228,25 @@ function circItem(it, project, c, E, runoff, T, lit) {
     else { ctx.fillStyle = T('#4a3626'); ctx.fillRect(px - k * .2, py - H * .4, k * .4, H * .4); ctx.fillStyle = T('#3f6b33'); ctx.beginPath(); ctx.arc(px, py - H * .62, H * .33, 0, 7); ctx.fill() }
     return;
   }
-  if (it.k === 'stand') { // arquibancada com torcida
-    const l0 = sd * (E + runoff + 3), l1 = sd * (E + runoff + 16), a = it.s, b = it.s + it.len - .4, rows = 7;
-    if (project(b, l0)[2] < .3) return;
-    poly([project(a, l0, 0), project(b, l0, 0), project(b, l1, 9), project(a, l1, 9)], T('#7d858a'));
-    const near = project(a, l0)[2] > 3;
-    for (let r = 0; r < rows; r++) {
-      const t0 = r / rows, t1 = (r + .55) / rows, la = l0 + (l1 - l0) * t0, lb = l0 + (l1 - l0) * t1;
-      poly([project(a, la, 9 * t0 + .5), project(b, la, 9 * t0 + .5), project(b, lb, 9 * t1 + .5), project(a, lb, 9 * t1 + .5)], T(r % 2 ? '#2f5d8a' : '#c33b34'));
-      if (near && !night) for (let j = 0; j < 22; j++) {
-        if (rand(it.seed * 31 + r * 7 + j) < .22) continue;
-        const s = a + (j + .5) * (b - a) / 22, [x, y, k] = project(s, (la + lb) / 2, 9 * (t0 + t1) / 2 + .55);
-        ctx.fillStyle = ['#f3d34a', '#f4f1ea', '#e24c3a', '#2c7be0', '#28a35a', '#1d2430'][(j * 3 + r * 7 + it.seed) % 6];
-        ctx.fillRect(x - k * .13, y - k * .36, k * .26, k * .36);
-        ctx.fillStyle = '#d9a77f'; ctx.fillRect(x - k * .08, y - k * .5, k * .16, k * .14);
-      }
+  if (it.k === 'stand') { // arquibancada: degraus com profundidade, torcida, teto com sombra
+    const rows = 8, dl = 1.7, dh = 1.15, base = E + runoff + 3, a = it.s, b = it.s + it.len - .35;
+    const p0 = project(b, sd * base); if (p0[2] < .3) return;
+    const near = p0[2] > 1.6, crowd = circCrowd(), seat = ['#2f5d8a', '#c33b34', '#e0a42a', '#1d8a4c'][it.seed % 4];
+    const back = sd * (base + rows * dl), top = .9 + rows * dh;
+    poly([project(a, back, 0), project(b, back, 0), project(b, back, top + 4.2), project(a, back, top + 4.2)], T('#4c5257'));
+    for (let r = rows - 1; r >= 0; r--) {
+      const l0 = sd * (base + r * dl), l1 = sd * (base + (r + 1) * dl), y = .9 + r * dh;
+      const riser = [project(a, l0, y - dh), project(b, l0, y - dh), project(b, l0, y), project(a, l0, y)];
+      poly(riser, T(seat, .62 - r * .015)); // espelho do degrau (cadeiras)
+      if (crowd && rand(it.seed * 17 + r * 3) < .72) { ctx.save(); ctx.globalAlpha = night ? .5 : .9; poly(riser, crowd); ctx.restore() }
+      const tread = [project(a, l0, y), project(b, l0, y), project(b, l1, y), project(a, l1, y)];
+      poly(tread, T(seat, .85));
+      if (crowd && rand(it.seed * 13 + r) < .86) { ctx.save(); ctx.globalAlpha = night ? .55 : 1; poly(tread, crowd); ctx.restore() }
+      if (r >= rows - 3) poly(tread, 'rgba(0,0,0,' + (.16 + (r - rows + 3) * .06).toFixed(2) + ')'); // sombra do teto
     }
-    poly([project(a, l1, 9), project(b, l1, 9), project(b, l1, 12), project(a, l1, 12)], T('#596166'));
-    poly([project(a, l0 + (l1 - l0) * .2, 12.4), project(b, l0 + (l1 - l0) * .2, 12.4), project(b, l1, 12.4), project(a, l1, 12.4)], T('#d8dcdc'));
+    if (near) for (let q = 0; q <= 1; q++) { const s = q ? b - .2 : a + .2, [x0, y0, k] = project(s, sd * (base + .3), .9), t2 = project(s, sd * (base + .3), top + 4); ctx.fillStyle = T('#c9ced1'); ctx.fillRect(x0 - k * .12, t2[1], k * .24, y0 - t2[1]) }
+    poly([project(a, sd * (base - .6), top + 4), project(b, sd * (base - .6), top + 4), project(b, back, top + 4.6), project(a, back, top + 4.6)], T('#e6e9e9'));
+    poly([project(a, sd * (base - .6), top + 3.6), project(b, sd * (base - .6), top + 3.6), project(b, sd * (base - .6), top + 4), project(a, sd * (base - .6), top + 4)], T('#9aa1a5'));
     return;
   }
   if (it.k === 'pit') { // prédio dos boxes
@@ -14158,6 +14270,12 @@ function circItem(it, project, c, E, runoff, T, lit) {
     poly(p, T(['#0e2a3d', '#c8302a', '#1d8a4c', '#f2c230'][it.seed % 4]));
     const [cx, cy, k] = project(a + 3, l, 1.32);
     if (k > 6) { ctx.font = '800 ' + Math.min(40, k * .55) + 'px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = it.seed % 4 === 3 ? '#1b1b1b' : '#fff'; ctx.fillText(CIRC_ADS[it.seed % CIRC_ADS.length], cx, cy, Math.abs(p[1][0] - p[0][0]) * .92) }
+    return;
+  }
+  if (it.k === 'cone') { // cone laranja no ponto de tangência
+    const [px, py, k] = project(it.s, it.sd * (E + 1.25)); if (k < 1) return;
+    poly([[px - k * .22, py], [px + k * .22, py], [px, py - k * .7]], T('#f26a1b'));
+    ctx.fillStyle = T('#f4f1ea'); ctx.fillRect(px - k * .12, py - k * .42, k * .24, k * .1);
     return;
   }
   if (it.k === 'marshal') {
@@ -14441,6 +14559,40 @@ function circGravel() {
   const c = CIRCMAP[route.circuit]; if (!c) return false;
   const g = c.grav[Math.floor(circMod(z, c.length)) % c.N];
   return !!g && Math.sign(x) === g && Math.abs(x) > route.width + 1.9;
+}
+
+// ---------- Painel dos circuitos: tempos de volta no lugar de pontos e bônus ----------
+var CHUD = { best: null, last: null, run: null };
+function circHud() {
+  const on = !!route.circuit && mode === 'race';
+  document.body.classList.toggle('circRace', on);
+  if (!on) return;
+  const box = document.getElementById('routeHUD'); if (!box) return;
+  let el = document.getElementById('circLaps');
+  if (!el) { el = document.createElement('div'); el.id = 'circLaps'; box.append(el) }
+  if (GT.run && CHUD.run !== GT.run) { CHUD.run = GT.run; CHUD.best = null; CHUD.last = null }
+  const total = Math.round(raceDistance() / length), lap = Math.min(total, Math.floor(z / length) + 1);
+  if (GT.lastLap && GT.lastLap !== CHUD.last) {
+    CHUD.last = GT.lastLap;
+    if (!CHUD.best || GT.lastLap < CHUD.best) { CHUD.best = GT.lastLap; CHUD.purple = performance.now() }
+  }
+  const rec = GT.best[GT.key], recTxt = rec ? circFmt(rec.t) : '—';
+  const purple = CHUD.purple && performance.now() - CHUD.purple < 4000;
+  const html = '<b>Volta ' + lap + '/' + total + '</b><span>Última <i>' + circFmt(CHUD.last) + '</i></span><span class="' + (purple ? 'pb' : '') + '">Melhor <i>' + circFmt(CHUD.best) + '</i></span><span>Recorde <i>' + recTxt + '</i></span>';
+  if (el.innerHTML !== html) el.innerHTML = html;
+}
+
+// textura de torcida (gerada uma vez): pontinhos coloridos de cabeças e camisas
+var CIRC_CROWD = null;
+function circCrowd() {
+  if (CIRC_CROWD !== null) return CIRC_CROWD;
+  try {
+    const cv = document.createElement('canvas'); cv.width = 120; cv.height = 30; const g = cv.getContext('2d'); g.fillStyle = '#2a2f38'; g.fillRect(0, 0, 120, 30);
+    const cols = ['#f3d34a', '#f4f1ea', '#e24c3a', '#2c7be0', '#28a35a', '#1d2430', '#ff8a2a', '#8e44ad'];
+    for (let i = 0; i < 520; i++) { const x = rand(i * 3 + 1) * 120, y = 2 + rand(i * 5 + 2) * 28; g.fillStyle = cols[Math.floor(rand(i * 7 + 3) * cols.length)]; g.fillRect(x, y, 3.2, 4); g.fillStyle = ['#c89474', '#8d5b3f', '#e8b896', '#5e3b29'][i % 4]; g.fillRect(x + .6, y - 2, 2, 2) }
+    CIRC_CROWD = ctx.createPattern(cv, 'repeat');
+  } catch (e) { CIRC_CROWD = false }
+  return CIRC_CROWD;
 }
 
 </script>
