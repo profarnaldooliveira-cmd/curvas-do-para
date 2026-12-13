@@ -1047,6 +1047,8 @@
     .akOk { display: flex; gap: 8px; align-items: center; margin: 10px 0; font-weight: 700 }
     .akOk input { width: 22px; height: 22px }
     #arrOpen { grid-column: 1 / -1; display: block; width: 100%; margin: 8px 0; padding: 11px 12px; border-radius: 12px; border: 1px solid #d6ff6066; background: linear-gradient(90deg, #1f3a24, #12221a); color: #d6ff60; font-weight: 800; cursor: pointer; text-align: left; font: inherit; font-weight: 800 }
+    #circOpen { grid-column: 1 / -1; display: block; width: 100%; margin: 8px 0; padding: 11px 12px; border-radius: 12px; border: 1px solid #7fd3ff66; background: linear-gradient(90deg, #14304a, #0f1c28); color: #9fdcff; cursor: pointer; text-align: left; font: inherit; font-weight: 800 }
+    #circOpen small { display: block; color: #c4d4dd; font-weight: 400; font-size: .78rem }
     #arrOpen small { display: block; color: #c9d2bd; font-weight: 400; font-size: .78rem }
     @media (max-width: 560px) {
       .arrKinds { grid-template-columns: 1fr }
@@ -1424,6 +1426,7 @@
           <option value="daily">Desafio diário</option>
           <option value="chase">Fuga · polícia na cola</option>
           <option value="delivery">Missão · Entrega no Mercado da Baía</option>
+          <option value="circuit" disabled>Circuitos · abra pelo botão 🏎️ Circuitos</option>
         </select>
       </label>
       <label id="streetLenBox" hidden>Distância do racha
@@ -1479,6 +1482,10 @@
           <option>Vale das Cachoeiras · Rali de terra</option>
           <option>Orla do Atalaia · Pôr do sol</option>
           <option>Aeroporto de Belém · Val-de-Cans</option>
+          <option disabled>🏎️ Vale do Sol · modo Circuitos</option>
+          <option disabled>🏎️ Bosque Alto · modo Circuitos</option>
+          <option disabled>🏎️ Parque Real · modo Circuitos</option>
+          <option disabled>🏎️ Riviera · modo Circuitos</option>
         </select>
       </label>
       <label>Câmbio
@@ -1771,7 +1778,15 @@
       { name: 'Orla do Atalaia · Salinas', length: 1680, kind: 11, orla: true, width: 4.9, limits: [60, 50, 60, 50], laps: 1,
         description: 'Avenida à beira-mar de 1,68 km inspirada na orla de Salinas: coqueiros, praia, quiosques e prédios com o pôr do sol no mar. Melhor no horário “Pôr do sol retrô”.' },
       { name: 'Aeroporto de Belém · Val-de-Cans', length: 1600, kind: 11, airport: true, width: 5, limits: [60, 40, 60, 60], laps: 1,
-        description: 'Percurso de 1,6 km inspirado no aeroporto de Belém: avenida de acesso com palmeiras, frente do terminal e do pátio com aviões, torre de controle e a reta ao lado da pista de pouso, com avião decolando. Chegada no terminal de cargas.' }
+        description: 'Percurso de 1,6 km inspirado no aeroporto de Belém: avenida de acesso com palmeiras, frente do terminal e do pátio com aviões, torre de controle e a reta ao lado da pista de pouso, com avião decolando. Chegada no terminal de cargas.' },
+      { name: 'Autódromo Vale do Sol', length: 2200, kind: 14, circuit: 'vale', width: 6.5, limits: [300], laps: 3, height: 0, sky: 1, hz: 'city',
+        description: 'Circuito inspirado em Interlagos: anti-horário, S logo após a largada, Reta Oposta em descida e subida dos boxes.' },
+      { name: 'Circuito Bosque Alto', length: 3000, kind: 14, circuit: 'bosque', width: 6.5, limits: [300], laps: 2, height: 0, sky: 13, hz: 'forest',
+        description: 'Circuito inspirado em Spa-Francorchamps: floresta, subida da Água Vermelha, Reta Longa e chicane do Ponto.' },
+      { name: 'Autódromo Parque Real', length: 2600, kind: 14, circuit: 'parque', width: 7, limits: [300], laps: 3, height: 0, sky: 1, hz: 'forest',
+        description: 'Circuito inspirado em Monza: retas longas, chicanes de freada forte, Lesmo e Parabólica.' },
+      { name: 'Circuito Riviera', length: 1800, kind: 14, circuit: 'riviera', street: true, width: 5, limits: [300], laps: 3, height: 0, sky: 11, hz: 'city',
+        description: 'Circuito de rua inspirado em Mônaco: muros colados, grampo do Hotel, túnel e chicanes do porto.' }
     ];
 
     const ASSET_MANIFEST = { "unoFront": "a/44673346174f.webp", "unoRight": "a/0ae8c27a7b84.webp", "unoFrontRight": "a/af718dcb2a14.webp", "unoRearRight": "a/9e8e64483cd9.webp", "belemPalace": "a/c27aa60c1968.webp", "belemMarket": "a/13d0dc6ceb7c.webp", "belemShops": "a/eb1806fb711a.webp", "metro4": "a/be7f7712c060.webp", "metro5": "a/086e1ead21ab.webp", "belemWarehouse": "a/773c99c74a1d.webp", "sky": "a/6686d90d03ca.jpg", "asphalt": "a/587a38970b04.jpg", "dirt": "a/aa9a44fdda87.jpg", "tree0": "a/296f8d0f6a96.webp", "tree1": "a/4be1e1421334.webp", "car0": "a/4b3c057e6a16.webp", "car1": "a/9d219f2cc184.webp", "car2": "a/b045366e7916.webp", "car3": "a/5ff101fc5331.webp", "clay": "a/a5c388572780.jpg", "bus": "a/765cd93233f8.webp", "van": "a/e975e835855d.webp", "officer": "a/6fc42e87344b.webp", "truckWhite": "a/ed295fc47805.webp", "truckGreen": "a/766d79e879a0.webp", "touring": "a/e09e34a24053.webp", "poloRear": "a/a3654dce3a5d.webp", "poloFront": "a/fb3020d3d133.webp", "car4": "a/de4b29fc26f1.webp", "car5": "a/d67ae46a7e7c.webp", "car6": "a/f85e1d5ca541.webp", "car7": "a/9d5f38c6e45d.webp", "car8": "a/45e9130bbfc2.webp", "docaMall": "a/de804fb902a8.webp", "docaMarket": "a/d92f3dab9ccf.webp", "plant0": "a/a3f1775bda85.webp", "plant1": "a/f10435baf708.webp", "plant2": "a/b7363adde962.webp", "plant3": "a/88690a218555.webp", "routeSky0": "a/b47fdffac912.webp", "routeSky1": "a/99288106c593.webp", "routeSky2": "a/8c97db1e446c.webp", "routeSky3": "a/5c1521f21b21.webp", "person0": "a/f5c4d71a8a50.webp", "person1": "a/f16d135316ae.webp", "person2": "a/89cd1b62da84.webp", "person3": "a/dbe0a57b79d5.webp", "metro0": "a/880c81f1ca6b.webp", "metro1": "a/c9873e060e40.webp", "metro2": "a/560caea2e8c7.webp", "metro3": "a/c87e2e4610e9.webp", "car9": "a/3ebf3037dd05.webp", "side4": "a/949ccf88b7c1.webp", "side5": "a/5e69eea0e480.webp", "side6": "a/97c50a155b13.webp", "car10": "a/32094d2219c0.webp", "car11": "a/66e753928b50.webp", "car12": "a/a900873920fb.webp", "car13": "a/e67d82da2076.webp", "car14": "a/f5243f66c2c4.webp", "car15": "a/02609b6633db.webp", "car16": "a/9a4946165e7b.webp", "barBus": "a/85c8a0339be3.webp", "barBusSide": "a/de45093231a7.webp" };
@@ -2011,8 +2026,8 @@
       return ' · +' + gained + ' XP' + (after > before ? ' · Subiu para o nível ' + after + '!' : '') + (fresh.length ? ' · Disponível na garagem: ' + fresh.join(', ') : '') + (freshRoutes.length ? ' · Nova pista liberada: ' + freshRoutes.join(', ') : '');
     }
     const careerMode = () => $('gameMode').value === 'career';
-    const duelMode = () => ['rivals', 'champ', 'street', 'grid'].includes($('gameMode').value);
-    const gridMode = () => $('gameMode').value === 'grid';
+    const duelMode = () => ['rivals', 'champ', 'street', 'grid', 'circuit'].includes($('gameMode').value);
+    const gridMode = () => ['grid', 'circuit'].includes($('gameMode').value);
     const champMode = () => $('gameMode').value === 'champ';
     const dailyMode = () => $('gameMode').value === 'daily';
     const dailyPool = [0, 1, 2, 5, 6, 7, 8, 11, 12, 13], dailyKey = 'pista-studio-daily-v1';
@@ -2323,6 +2338,7 @@
         // ritmo: aproxima a disputa (quem está muito atrás acelera um pouco, quem está muito à frente alivia)
         const rubber = clamp(-gap / 120, -.08, .12);
         let target = rival.target * (1 + rubber) / (1 + corner * (route.kind === 0 ? 13 : 9) * (rival.cornerK || 1)) + Math.sin(elapsed * .43 + rival.target) * 1.2;
+        if (rival.cornerK) target = Math.max(target, rival.target * .32);
         if (rival.style === 'arriscado') target *= 1.035;
         // nitro na reta quando está atrás
         if (rival.nitro >= 1 && gap < -8 && corner < .004 && rival.speed > 15) { rival.boost = 2.6; rival.nitro = 0 }
@@ -2930,7 +2946,7 @@
     function showCareer() {
       refreshGarageLocks(); try { renderAchievements() } catch (e) { }
       setTimeout(() => { try { applyMenuTabs() } catch (e) { } }, 0);
-      const active = careerMode(), event = events[eventId()];
+      const active = careerMode(), event = events[eventId()] || { title: route.name, goals: [], type: 'time' };
       const delivery = deliveryMode();
       $('route').disabled = delivery || champMode() || dailyMode();
       for (const id of ['car', 'timeOfDay', 'weather']) $(id).disabled = dailyMode();
@@ -2939,7 +2955,7 @@
       const goals = event.goals.map((n, i) => medals[i + 1] + ' ' + (event.type === 'time' ? '≤ ' + fmt(n).slice(0, -3) : '≥ ' + n + '%')).join(' · ');
       $('eventGoals').textContent = goals + (event.type === 'clean' ? ' da distância dentro do limite e na pista' : '') + (cityRoute() ? ' · Ouro exige respeitar o semáforo.' : '');
       if (duelMode()) { $('eventTitle').textContent = 'Duelo · ' + route.name; $('eventGoals').textContent = (cityRoute() ? 'Percurso urbano' : 'Duas voltas') + ' · dois rivais · pista fechada'; }
-      if (gridMode()) { const lp = route.laps ?? 2; $('eventTitle').textContent = 'Grid · ' + route.name; $('eventGoals').textContent = (lp > 1 ? lp + ' voltas' : 'Percurso de ida') + ' · 9 adversários · você larga em 7º · pista fechada'; }
+      if (gridMode()) { const lp = route.laps ?? 2; $('eventTitle').textContent = (route.circuit ? 'GP · ' : 'Grid · ') + route.name; $('eventGoals').textContent = (lp > 1 ? lp + ' voltas' : 'Percurso de ida') + ' · 9 adversários · você larga em 7º · pista fechada'; }
       if (streetMode()) { const lp = Math.round(raceDistance() / length); $('eventTitle').textContent = 'Racha de rua · ' + route.name; $('eventGoals').textContent = (lp > 1 ? lp + ' voltas · ' : 'Percurso de ida · ') + (lp * length / 1000).toFixed(1).replace('.', ',') + ' km · 3 rivais · noite com trânsito e blitz. Nitro (Espaço) em qualquer carro: recarrega passando raspando no trânsito e no vácuo dos rivais. Prêmio: ' + Math.round(350 * Math.max(1, streetKm() / 3)) + ' créditos para o 1º.' }
       if ($('streetLenBox')) $('streetLenBox').hidden = !streetMode();
       try { bossPanel() } catch (e) { }
@@ -3035,7 +3051,7 @@
       ctx.drawImage(im, px - width / 2, py - height, width, height); ctx.restore();
     }
     function finishCareer() {
-      const id = eventId(), event = events[id];
+      const id = eventId(), event = events[id] || { title: route.name, goals: [999, 999, 999], type: 'time' };
       const percent = 100 * cleanDistance / raceDistance();
       const achieved = event.goals.filter(goal => event.type === 'time' ? elapsed <= goal : percent >= goal).length;
       const level = cityRoute() && checks.some(c => c.kind === 'signal' && c.violation) ? Math.min(2, achieved) : achieved;
@@ -3603,6 +3619,7 @@
       course = samples.map((value, i) => [9 + i * 1.62, 12 + 76 * (hi === lo ? .5 : (value - lo) / (hi - lo))]);
     }
     function updateMap() {
+      if (route.circuit) { try { if (circMap($('map'))) return } catch (e) { } }
       const el = $('map'), g = el.getContext('2d');
       g.clearRect(0, 0, 180, 100); g.lineJoin = 'round'; g.lineCap = 'round';
       const index = clamp(((route.laps === 1 || z >= raceDistance()) ? Math.min(z,length) : z % length) / length * 100, 0, 100), done = Math.floor(index);
@@ -3650,11 +3667,12 @@
       + 54 * easedSection(s,481,598) - 55 * easedSection(s,647,803)
       + 41 * easedSection(s,875,1019) - 48 * easedSection(s,1110,1238)
       + 33 * easedSection(s,1281,1408);
-    const center = s => route.kind === 11 ? (route.airport ? airportCenter(s) : coastCenter(s)) : route.kind === 12 ? factoryCenter(s)
+    const center = s => route.circuit ? circCenter(s) : route.kind === 11 ? (route.airport ? airportCenter(s) : coastCenter(s)) : route.kind === 12 ? factoryCenter(s)
       : route.kind === 13 ? valleyCenter(s) : portRoute() ? portCenter(s) : districtRoute() ? districtCenter(s) : cityRoute() ? mappedCenter(s, urbanData()) : route.curves.reduce((sum, c, i) => sum + c * Math.cos(phase(s) * [2, 3, 5][i]), 0);
     const slope = s => (center(s + 1) - center(s - 1)) / 2;
     const bridgeAt = s => (route.kind === 2 && Math.abs(((s % length + length) % length) / length - .5) < .44) || ((route.kind === 5 || route.kind === 6) && ((s % length + length) % length) > 70 && ((s % length + length) % length) < 580);
     const hill = s => {
+      if (route.circuit) return circHill(s);
       if (route.kind === 11 && route.airport) return .35 * Math.sin(s / 140);
       if (route.kind === 11) return 3.7 * Math.sin(s/112) + 5.2 * easedSection(s,865,1000) - 4.1 * easedSection(s,1080,1290);
       if (route.kind === 12) return 1.5*Math.sin(phase(s)*2) + .65*Math.sin(phase(s)*4);
@@ -4252,6 +4270,25 @@
     float skid=exp(-abs(abs(x-.38*sin(s*.028))-1.8)*3.8);
     vec3 apron=vec3(.34,.359,.36)+earth*.23;
     c=mix(apron,mix(deck*(1.-.16*skid),vec3(.82),rim),pavement);
+   } else if (profile.x>13.5) {
+    vec3 trk=asphaltTex*.66+vec3(.095,.097,.10);
+    trk*=1.-.09*exp(-pow(x*.5,2.));
+    float wline=1.-soft(.07,.12+feather,abs(edge-profile.y+.24));
+    vec3 lane2=mix(trk,vec3(.88,.88,.84),wline);
+    float pv=1.-soft(profile.y-.02,profile.y+.06,edge);
+    vec3 outside;
+    if(profile.x>14.15){
+     vec3 pav=vec3(.56,.55,.52)+earth*.07;
+     float joints=max(1.-soft(.02,.06,abs(fract(x*.62)-.5)*2.-.94),1.-soft(.02,.06,abs(fract(s*.62)-.5)*2.-.94));
+     outside=pav*(1.-.10*joints);
+    } else {
+     vec3 grass=vec3(.21,.34,.12)+earth*.20;
+     float mow=step(.5,fract(s/16.));
+     grass*=mix(.9,1.09,mow)*(.95+.05*sin(x*.7+s*.13));
+     float apronA=1.-soft(profile.y+1.7,profile.y+1.95,edge);
+     outside=mix(grass,asphaltTex*.58+vec3(.075,.077,.08),apronA);
+    }
+    c=mix(outside,lane2,pv);
    } else {
     vec3 trail=texture2D(clay,uv*vec2(.44,.46)).rgb;
     float grooves=exp(-abs(abs(x)-1.17)*10.)*.25;
@@ -4375,7 +4412,7 @@
       gl.uniform1f(beamOn, Number(headlightsOn()));
       gl.uniform2f(player, z, x);
       gl.uniform2f(atmosphere, Number(night), Number(raining));
-      gl.uniform3f(profile, route.airport ? 11.25 : route.kind, route.width, route.kind === 3 ? doca.laneChange : barRoute() ? length + 600 : length);
+      gl.uniform3f(profile, route.airport ? 11.25 : route.circuit ? (route.street ? 14.3 : 14) : route.kind, route.width, route.kind === 3 ? doca.laneChange : barRoute() ? length + 600 : length);
       gl.uniform4f(camera, origin, base, tangent, eye);
       gl.uniform3f(lens, 2 * focal / w, 2 * focal / h, 1 - 2 * horizon / h);
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer); gl.bufferData(gl.ARRAY_BUFFER, mesh.subarray(0, n), gl.DYNAMIC_DRAW);
@@ -4405,7 +4442,8 @@
       { shade: .94, variation: .085, sat: .93 },
       { shade: .99, variation: .047, sat: .96 },
       { shade: .93, variation: .072, sat: .86 },
-      { shade: .91, variation: .117, sat: .84 }
+      { shade: .91, variation: .117, sat: .84 },
+      { shade: .97, variation: .05, sat: .95 }
     ];
     // ---- Horizonte contínuo: silhuetas distantes (cidade, margem do rio ou mata) desenhadas uma vez e repetidas ----
     const horizonBands = {};
@@ -4448,7 +4486,7 @@
     }
     function drawHorizonBand(horizon, tangent) {
       if (mode === 'menu') return;
-      const city = cityRoute() || [6, 9, 10].includes(route.kind);
+      const city = cityRoute() || [6, 9, 10].includes(route.kind) || route.hz === 'city';
       const type = city ? 'city' : route.kind === 2 || route.orla ? 'river' : 'forest';
       const band = horizonBand(type, night || retro);
       const bh = Math.min(h * .2, Math.max(48, w * .085)), bw = bh * band.width / band.height;
@@ -4466,7 +4504,7 @@
         ctx.drawImage(backdrop, sx, 0, sw, backdrop.naturalHeight, 0, 0, w, horizon + 1);
         return;
       }
-      const image = images['routeSky' + (portRoute() || districtRoute() ? 3 : barRoute() ? 1 : route.airport ? 1 : route.kind)];
+      const image = images['routeSky' + (portRoute() || districtRoute() ? 3 : barRoute() ? 1 : route.airport ? 1 : route.circuit ? route.sky : route.kind)];
       if (adventureRoute() && !night && ready(image) && !retro) {
         const sw = Math.min(image.naturalWidth*.97, image.naturalHeight*w/Math.max(1, horizon));
         const sx = (image.naturalWidth-sw)*clamp(.5+tangent*.31,.03,.97);
@@ -4570,6 +4608,7 @@
       if (roadRendered) { ctx.drawImage(roadCanvas, 0, 0, w, h); try { drawOverpassWings(project, origin) } catch (e) { } }
       else for (let s = origin + 490; s > origin + 1; s -= step) {
         const a = Math.max(origin + .48, s - step);
+        if (route.circuit) { strip(a, s, -90, 90, route.street ? '#8e8c86' : '#3f6a2c'); strip(a, s, -route.width, route.width, '#3d3f42'); continue; }
         if (adventureRoute()) {
           const kind = route.kind, edge = route.width;
           strip(a,s,-81,81,kind===11?'#c1a474':kind===12?'#667071':'#3e523f');
@@ -4642,6 +4681,14 @@
         drawChallenges(project, strip, origin);
         drawCar(car, project);
         drawAtmosphere(project, strip, origin, horizon);
+        return;
+      }
+      if (route.circuit) {
+        try { drawCircuit(project, strip, origin) } catch (e) { }
+        drawWetTailReflection(car,project);
+        drawChallenges(project,strip,origin);
+        drawCar(car,project);
+        drawAtmosphere(project,strip,origin,horizon);
         return;
       }
       if (adventureRoute()) {
@@ -5491,7 +5538,7 @@
       // variedade no trânsito: parte dos Gols/Polos vira Dolphin, Corsa Wind, Parati, Sandero RS ou Lancer
       try { let k = Math.floor(Math.random() * 2), m = Math.floor(Math.random() * 5); for (const c of traffic) if ((c.type?.sprite === 'car1' || c.type?.sprite === 'poloRear') && (k++ % 2 === 0)) c.type = extraCarTypes[m++ % extraCarTypes.length] } catch (e) { }
       const gmv = $('gameMode').value;
-      if (['daily', 'champ', 'delivery'].includes(gmv) || [8, 12].includes(route.kind) || deliveryRun) return;
+      if (['daily', 'champ', 'delivery', 'grid', 'circuit'].includes(gmv) || [8, 12, 14].includes(route.kind) || deliveryRun) return;
       const L = length, pool = ['obra', 'chuva', 'ambulancia'].filter(k => !(k === 'chuva' && raining));
       const n = Math.random() < .55 ? 1 : 2;
       const used = [];
@@ -5625,6 +5672,7 @@
       }
       if (amb && amb.s > origin - 3) props.push(amb);
       try { props.push(...boatProps(origin)) } catch (e) { }
+      if (route.circuit) try { props.push(...circProps(origin)) } catch (e) { }
       for (const c of checks) if (c.kind === 'toll' && c.s - 130 > origin + 2 && c.s - 130 < origin + 300) props.push({ s: c.s - 130, prop: 'tollSign', c });
       try { for (const spot of overpassSpots()) props.push({ s: spot.s - 6, half: 16, prop: 'belemOverpass', spot }, { s: spot.s - 15, prop: 'yLamp', spot }, { s: spot.s - 250, prop: 'viaductSign', dist: 250 }) } catch (e) { }
       if (cop && !cop.over && cop.s >= z - (camMode < 2 ? 3.6 : 0)) props.push(cop);
@@ -5637,6 +5685,7 @@
         if (item.prop === 'yLamp') { try { drawYLamps(project, item.spot) } catch (e) { } continue }
         if (item.prop === 'viaductSign') { try { drawViaductSign(project, item) } catch (e) { } continue }
         if (item.prop === 'roadwork') { try { drawRoadworkSign(project, item) } catch (e) { } continue }
+        if (item.prop === 'circ') { try { drawCircProp(project, origin, item) } catch (e) { } continue }
         if (item.prop) { drawCheckpointProp(item, project); continue }
         if (item.kind) {
           if (item.kind === 'signal' || item.kind === 'crossing') continue;
@@ -8818,7 +8867,7 @@
       if (damage > 0) { acc *= 1 - .24 * damage; top *= 1 - .16 * damage }
       const nb = $('nitroBar'); if (nb) { nb.hidden = engine !== 'turbo' && !streetMode(); nb.firstChild.style.width = Math.round(nitroCharge * 100) + '%'; nb.classList.toggle('on', nitroOn) }
       const speed = Math.abs(v);
-      const resistance = 1.3 + speed * (onDirt ? .115 : .06) + (grass ? speed * .39 : 0);
+      const resistance = 1.3 + speed * (onDirt ? .115 : .06) + (grass ? speed * (route.circuit && typeof circGravel === 'function' && circGravel() ? .8 : .39) : 0);
       const wetRoad = raining && !onDirt && !grass;
       updateMarch(dt, gas, top);
       const torque = 1 + (car.driveBias ?? 0) * (1.25 - 2 * Math.max(0, v) / top);
@@ -8859,13 +8908,14 @@
         skidMarks.push({ s: z - 1.1, l: x - wTire, a: .38, dirt: onDirt }, { s: z - 1.1, l: x + wTire, a: .38, dirt: onDirt });
         if (skidMarks.length > 90) skidMarks.splice(0, 2);
       }
-      const edge = cityRoute() ? roadWidthAt(z) - (car.renderWidth ?? 196) / 218 : adventureRoute() ? route.width + (route.kind === 13 && canyonBridge(z) ? -.22 : 2.15) : bridgeAt(z) ? 4.42 : 9;
+      const edge = cityRoute() ? roadWidthAt(z) - (car.renderWidth ?? 196) / 218 : route.circuit ? route.width + (route.street ? .25 : 9.2) : adventureRoute() ? route.width + (route.kind === 13 && canyonBridge(z) ? -.22 : 2.15) : bridgeAt(z) ? 4.42 : 9;
       const leftEdge = -edge - (deliveryRun ? deliveryBayWidth(z+v*forwardComponent*dt) : 0);
       x = clamp(x + lateralSpeed * dt, leftEdge, edge);
       scrapeCool = Math.max(0, scrapeCool - dt);
       if ((x === leftEdge || x === edge) && Math.abs(lateralSpeed) > 1.2 && v > 9 && scrapeCool <= 0 && !adventureRoute()) { addDamage(.025, 'Raspou na lateral'); scrapeCool = 1.2 }
       if ((x === leftEdge || x === edge) && Math.sign(x) === Math.sign(lateralSpeed)) {
         lateralSpeed = 0;
+        if (route.circuit && v > 3) v *= Math.pow(route.street ? .22 : .5, dt);
         if (Math.sign(heading * v) === Math.sign(x)) heading = easeMotion(heading, 0, dt, 12);
       }
       cameraLateral = easeMotion(cameraLateral, x, dt, 4.4);
@@ -8912,7 +8962,7 @@
         const finalPts = Math.floor(points) + bonus;
         const pay = raceCredits(finalPts);
         career.credits += pay.total; try { saveCareer() } catch (e) { }
-        let result = dailyMode() ? dailyFinish() : champMode() ? (rivalRecord(), champFinish()) : duel ? duelAward() + rivalRecord() : careerRun ? finishCareer() : '';
+        let result = circMode() ? circFinish() : dailyMode() ? dailyFinish() : champMode() ? (rivalRecord(), champFinish()) : duel ? duelAward() + rivalRecord() : careerRun ? finishCareer() : '';
         try { const ml = careerRun ? (career.medals[eventId()] || 0) : 0; result += awardXp(Math.floor(points) + bonus, ml) } catch (e) { }
         try {
           if (!raceHits) st.clean = (st.clean || 0) + 1;
@@ -9222,7 +9272,7 @@
     }
     // ---------- Continuar de onde parou ----------
     const lastKey = 'pista-studio-last-v1';
-    const modeNames = { career: 'Carreira', free: 'Livre', rivals: 'Rivais', grid: 'Grid', champ: 'Campeonato', daily: 'Desafio diário', chase: 'Fuga', delivery: 'Entrega' };
+    const modeNames = { career: 'Carreira', free: 'Livre', rivals: 'Rivais', grid: 'Grid', circuit: 'Circuitos', champ: 'Campeonato', daily: 'Desafio diário', chase: 'Fuga', delivery: 'Entrega' };
     function loadLast() { try { return JSON.parse(localStorage.getItem(lastKey) || 'null') } catch (e) { return null } }
     function refreshContinue() {
       const btn = $('continueRun'); if (!btn) return;
@@ -9233,7 +9283,7 @@
     }
     $('start').addEventListener('click', () => {
       if ($('continueRun')) $('continueRun').hidden = true;
-      try { localStorage.setItem(lastKey, JSON.stringify({ mode: $('gameMode').value, route: $('route').selectedIndex, car: $('car').selectedIndex })) } catch (e) { }
+      if ($('gameMode').value !== 'circuit') try { localStorage.setItem(lastKey, JSON.stringify({ mode: $('gameMode').value, route: $('route').selectedIndex, car: $('car').selectedIndex })) } catch (e) { }
     }, true);
     if ($('continueRun')) $('continueRun').onclick = () => {
       const last = loadLast(); if (!last) return;
@@ -9253,12 +9303,13 @@
         '<div class="qsPilot">Piloto nível ' + lv + ' · ' + career.credits + ' créditos</div>' +
         '<button type="button" class="qsMain" data-q="play">▶ Jogar agora<small>' + lastTxt + '</small></button>' +
         '<button type="button" data-q="career">🏆 Carreira<small>provas, medalhas e desbloqueios</small></button>' +
-        '<button type="button" data-q="drag">🏁 Arrancada Guamá<small>100 e 200 m · duelos · Corrida na Chave' + (career.drag?.pending ? ' · prova pendente' : '') + '</small></button>' + (typeof missionsQs === 'function' ? missionsQs() : '') +
+        '<button type="button" data-q="drag">🏁 Arrancada Guamá<small>100 e 200 m · duelos · Corrida na Chave' + (career.drag?.pending ? ' · prova pendente' : '') + '</small></button>' + '<button type="button" data-q="circ">🏎️ Circuitos<small>Interlagos, Spa, Monza e Mônaco · campeonato</small></button>' + (typeof missionsQs === 'function' ? missionsQs() : '') +
         '<button type="button" data-q="garage">🚗 Garagem e opções<small>carros, oficina, pistas, horário e clima</small></button>' +
         '<div class="qsLinks"><button type="button" class="qsHelp" data-q="help">Como jogar</button><button type="button" class="qsHelp" data-q="fb">💬 Enviar sugestão</button></div><p class="qsSign">Criado por <b>Arnaldo Henrique de Oliveira Júnior</b></p></div>';
       document.body.append(q);
       const close = () => q.remove();
       q.querySelector('[data-q="drag"]').onclick = () => { close(); openArrancada() };
+      { const cq = q.querySelector('[data-q="circ"]'); if (cq) cq.onclick = () => { close(); openCircuits() } }
       { const mq = q.querySelector('[data-q="missions"]'); if (mq) mq.onclick = () => openMissions(); const fq = q.querySelector('[data-q="fb"]'); if (fq) fq.onclick = () => openFeedback() }
       q.querySelector('[data-q="play"]').onclick = () => {
         close();
@@ -13480,6 +13531,79 @@ body.gtBoardOn #racePos { display: none !important }
   #gtBoard li span small { display: none }
 }
 
+#circScreen { position: fixed; inset: 0; z-index: 60; overflow-y: auto; -webkit-overflow-scrolling: touch; background: radial-gradient(120% 80% at 80% 0%, #1d2b33 0%, #0b1013 60%, #07090b 100%); color: #eef3f5; font: 15px/1.45 system-ui, -apple-system, Segoe UI, sans-serif; padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)) }
+#circScreen[hidden], #circResult[hidden] { display: none }
+#circScreen .cWrap { max-width: 1060px; margin: 0 auto }
+#circScreen .cHead { display: flex; align-items: center; gap: 12px; flex-wrap: wrap }
+#circScreen .cHead > div:first-child { flex: 1 1 260px }
+#circScreen .cHead small { font-size: 11px; letter-spacing: .6px; color: #9fb0b7 }
+#circScreen h2 { margin: 2px 0 0; font: italic 900 clamp(28px, 5vw, 40px)/1.05 system-ui, sans-serif }
+#circScreen h3 { margin: 18px 0 8px; font-size: 12px; letter-spacing: .8px; text-transform: uppercase; color: #9fb0b7 }
+#circScreen .cCred { padding: 6px 12px; border-radius: 99px; background: #d6ff6022; color: #d6ff60; font-weight: 700; white-space: nowrap }
+#circScreen button { font: inherit; color: inherit; cursor: pointer }
+#circScreen .cBack, #circScreen .cGhost { min-height: 44px; padding: 8px 16px; border-radius: 10px; border: 1px solid #ffffff33; background: #ffffff0d; font-weight: 700 }
+#circScreen .cTabs { display: flex; gap: 4px; margin: 14px 0 4px; border-bottom: 1px solid #ffffff1c }
+#circScreen .cTabs button { min-height: 44px; padding: 8px 16px; border: 0; background: none; color: #a9b8be; font-weight: 700; border-bottom: 3px solid transparent }
+#circScreen .cTabs button.on { color: #fff; border-bottom-color: #d6ff60 }
+#circScreen .cGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 10px }
+#circScreen .cCard { display: grid; gap: 2px; text-align: left; padding: 10px 12px 12px; border-radius: 14px; border: 1.5px solid #ffffff1f; background: linear-gradient(160deg, #18242b, #0f1519); min-width: 0 }
+#circScreen .cCard.on { border-color: #d6ff60; box-shadow: 0 0 0 3px #d6ff6022 }
+#circScreen .cCard b { font-size: 16px }
+#circScreen .cCard small { color: #9fb0b7; font-size: 12px }
+#circScreen .cFacts { font-size: 13px; color: #dfe7ea; margin-top: 4px }
+#circScreen .cRec { font-size: 12px; color: #d6ff60 }
+#circScreen .cMap { width: 100%; height: 108px; color: #e9eef0; background: #0a0f12; border-radius: 10px; margin-bottom: 6px }
+#circScreen .cDesc { margin: 10px 2px 0; color: #c5d2d7 }
+#circScreen .cCars { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory }
+#circScreen .cCars button { flex: 0 0 auto; width: 112px; scroll-snap-align: start; display: grid; gap: 4px; justify-items: center; padding: 6px; border-radius: 12px; border: 1.5px solid #ffffff1f; background: #ffffff08; font-size: 12px }
+#circScreen .cCars button.on { border-color: #d6ff60; background: #d6ff6014 }
+#circScreen .cCars img { width: 96px; height: 60px; object-fit: contain }
+#circScreen .cCars span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100% }
+#circScreen .cOpts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 0 16px }
+#circScreen .cSeg { display: flex; flex-wrap: wrap; gap: 4px }
+#circScreen .cSeg button { min-height: 44px; flex: 1 1 auto; padding: 8px 12px; border-radius: 10px; border: 1px solid #ffffff26; background: #ffffff08; font-weight: 600 }
+#circScreen .cSeg button.on { background: #d6ff60; color: #0b1114; border-color: #d6ff60 }
+#circScreen .cGo, #circResult .cGo { display: block; width: 100%; min-height: 54px; margin: 20px 0 8px; border: 0; border-radius: 12px; background: #d6ff60; color: #0b1114 !important; font: italic 900 18px/1.2 system-ui, sans-serif; cursor: pointer }
+#circScreen .cGhost { width: 100% }
+#circScreen .cIntro { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: #ffffff0a; border: 1px solid #ffffff17 }
+#circScreen .cIntro p { margin: 6px 0 0; color: #c5d2d7 }
+#circScreen .cRounds { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 8px }
+#circScreen .cRounds li { display: grid; grid-template-columns: 26px 54px minmax(0, 1fr); grid-template-rows: auto auto; align-items: center; column-gap: 8px; padding: 8px; border-radius: 10px; background: #ffffff08; border: 1px solid #ffffff14 }
+#circScreen .cRounds li > span { grid-row: 1 / 3; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #ffffff1a; font-weight: 800 }
+#circScreen .cRounds li.done > span { background: #2f9e57 }
+#circScreen .cRounds li.next { border-color: #d6ff60 }
+#circScreen .cRounds li.next > span { background: #d6ff60; color: #0b1114 }
+#circScreen .cRounds .cMini { grid-row: 1 / 3; width: 54px; height: 54px; color: #e9eef0 }
+#circScreen .cRounds b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+#circScreen .cRounds small { color: #9fb0b7; font-size: 12px }
+.cTable { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums }
+.cTable td, .cTable th { padding: 7px 8px; border-bottom: 1px solid #ffffff14; text-align: left }
+.cTable td:last-child, .cTable th:last-child { text-align: right; white-space: nowrap }
+.cTable tr.me td { background: #d6ff6018; color: #d6ff60; font-weight: 800 }
+.cTable td small { display: block; color: #9fb0b7; font-size: 11px }
+#circScreen .cChampion { font: italic 900 20px/1.3 system-ui, sans-serif; color: #d6ff60; margin: 16px 0 0 }
+#circScreen .cNote, #circResult .cNote { color: #9fb0b7 }
+#circResult { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 16px; background: #000a; overflow-y: auto }
+#circResult .crCard { width: min(460px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; padding: 18px 18px 12px; border-radius: 18px; background: linear-gradient(160deg, #18242b, #0b1013); border: 1px solid #ffffff26; color: #eef3f5; font: 14px/1.4 system-ui, -apple-system, sans-serif }
+#circResult small { color: #9fb0b7; letter-spacing: .5px }
+#circResult h2 { margin: 2px 0 10px; font: italic 900 30px/1.1 system-ui, sans-serif }
+#circResult h3 { margin: 14px 0 4px; font-size: 12px; color: #9fb0b7; text-transform: uppercase; letter-spacing: .8px }
+#circResult .cTable td { padding: 5px 6px }
+#circResult .crBtns { display: grid; gap: 6px; margin-top: 6px }
+#circResult .crBtns .cGo { margin: 8px 0 0 }
+#circResult .cGhost { min-height: 44px; border-radius: 10px; border: 1px solid #ffffff33; background: #ffffff0d; color: #eef3f5; font-weight: 700; cursor: pointer }
+#circOpen small, .qsCard [data-q="circ"] small { display: block }
+@media (prefers-reduced-motion: reduce) { #circScreen * { transition: none !important } }
+@media (max-width: 600px) {
+  #circScreen .cGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
+  #circScreen .cCard { padding: 8px }
+  #circScreen .cCard b { font-size: 14px; line-height: 1.2 }
+  #circScreen .cCard small { font-size: 11px }
+  #circScreen .cMap { height: 76px }
+  #circScreen .cFacts, #circScreen .cRec { font-size: 11px }
+  #circScreen .cHead small { font-size: 10px }
+}
+
 </style>
 <script>
 // ===================== Painel estilo GT · Grid de 10 carros · Sombra pelo sol =====================
@@ -13551,7 +13675,7 @@ function gridField(wLane, roster) {
     const lane = slots[n][1] * wLane;
     return { name: r.name, type: { ...vehicleTypes[5], sprite: r.sprite, width: Math.min(1.84, gb[1] || 1.8), height: gb[2] || 1.47 },
       s: slots[n][0], lane, aim: lane, direction: 1, speed: 0, target: base * (pace[r.sprite] || 1) * diff().rival,
-      style: r.style || 'constante', driver: r.driver, lines: r.lines, nitro: 1, boost: 0, mistake: 0, talkAt: -99, cornerK: .55 };
+      style: r.style || 'constante', driver: r.driver, lines: r.lines, nitro: 1, boost: 0, mistake: 0, talkAt: -99, cornerK: route.circuit ? .42 : .55 };
   });
 }
 
@@ -13695,6 +13819,563 @@ function gtBoard(E) {
   };
   let n = 0; const iv = setInterval(() => { if (add() || ++n > 40) clearInterval(iv) }, 500);
 })();
+
+// ===================== Modo Circuitos: 4 pistas inspiradas em circuitos famosos + campeonato =====================
+// Cada circuito é descrito por curvas (início em m, comprimento em m, ângulo em graus; + = direita) e relevo.
+// O traçado é integrado a partir da curvatura; a deriva de rumo de longo prazo é removida (estrada pseudo-3D)
+// para que as curvas apareçam com a força certa e a volta feche sem emenda.
+var CIRC_DEF = [
+  { id: 'vale', name: 'Autódromo Vale do Sol', inspired: 'Interlagos', country: 'São Paulo · Brasil', length: 2200, width: 6.5, laps: 3, sky: 1, hz: 'city', theme: 'vale',
+    desc: 'Anti-horário, com o S logo após a largada, a Reta Oposta em descida, o miolo travado e a subida dos boxes.',
+    turns: [[150, 45, -75], [200, 50, 60], [280, 140, -80], [600, 80, -15], [780, 70, -90], [940, 110, 80], [1080, 50, 50], [1190, 55, -85], [1300, 45, 110], [1400, 80, -70], [1540, 60, -80], [1640, 300, -30]],
+    hill: [[0, 8], [200, 1], [480, -2], [760, -6], [880, -8], [1060, -4], [1250, -2], [1330, 0], [1450, -6], [1560, -5], [1950, 8], [2200, 8]],
+    names: [[150, 'S do Vale'], [280, 'Curva do Sol'], [430, 'Reta Oposta'], [780, 'Descida do Lago'], [940, 'Ferradura'], [1190, 'Pinheirinho'], [1300, 'Bico de Pato'], [1400, 'Mergulho'], [1540, 'Junção'], [1700, 'Subida dos Boxes']],
+    stands: [[100, 230, 1], [1500, 1620, 1], [1250, 1330, -1]], bridges: [[1020, 'CURVAS DO PARÁ']],
+    map: [[62, 18], [45, 14], [30, 14], [22, 20], [26, 28], [20, 34], [12, 44], [10, 56], [14, 62], [24, 60], [34, 52], [44, 50], [50, 58], [44, 66], [36, 72], [40, 80], [52, 82], [60, 74], [66, 64], [72, 72], [80, 80], [88, 74], [90, 60], [86, 44], [80, 30], [72, 22], [62, 18]] },
+  { id: 'bosque', name: 'Circuito Bosque Alto', inspired: 'Spa-Francorchamps', country: 'Floresta das Ardenas · Bélgica', length: 3000, width: 6.5, laps: 2, sky: 13, hz: 'forest', theme: 'bosque',
+    desc: 'Longo e rápido no meio da floresta, com a subida da Água Vermelha, a Reta Longa e a chicane do Ponto antes da chegada.',
+    turns: [[130, 45, 120], [430, 40, -35], [470, 50, 55], [1010, 40, 45], [1060, 40, -45], [1110, 50, 70], [1300, 55, 100], [1420, 60, -70], [1560, 160, -110], [1800, 40, 40], [1850, 40, -40], [2000, 80, 90], [2350, 120, -40], [2680, 30, 50], [2715, 30, -70], [2750, 25, 30]],
+    hill: [[0, 20], [140, 16], [420, 0], [560, 18], [1000, 24], [1300, 12], [1600, 2], [1900, -4], [2100, -2], [2400, 6], [2700, 14], [3000, 20]],
+    names: [[130, 'Grampo da Fonte'], [430, 'Água Vermelha'], [600, 'Reta Longa'], [1010, 'Combes'], [1300, 'Grampo do Vale'], [1560, 'Curva Dupla'], [2000, 'Stavelot'], [2350, 'Curva Branca'], [2680, 'Chicane do Ponto']],
+    stands: [[60, 200, 1], [380, 470, -1], [2650, 2780, 1]], bridges: [[560, 'BOSQUE ALTO'], [2560, 'PISTA STUDIO']],
+    map: [[70, 30], [76, 24], [72, 20], [64, 26], [56, 34], [46, 30], [34, 22], [22, 18], [14, 22], [18, 30], [30, 36], [34, 44], [26, 54], [30, 62], [40, 66], [48, 76], [56, 86], [66, 88], [72, 80], [74, 66], [78, 52], [80, 40], [74, 34], [70, 30]] },
+  { id: 'parque', name: 'Autódromo Parque Real', inspired: 'Monza', country: 'Parque Real · Itália', length: 2600, width: 7, laps: 3, sky: 1, hz: 'forest', theme: 'parque',
+    desc: 'O templo da velocidade: retas enormes, chicanes de freada forte, as duas curvas do Lesmo e a Parabólica.',
+    turns: [[310, 25, 70], [340, 30, -70], [420, 220, 50], [760, 25, -45], [790, 25, 45], [900, 60, 60], [1010, 50, 50], [1450, 40, -40], [1495, 40, 55], [1540, 30, -25], [2080, 200, 150]],
+    hill: [[0, 0], [600, 1.5], [1200, 0], [1800, -1.5], [2600, 0]],
+    names: [[310, 'Primeira Chicane'], [420, 'Curva Grande'], [760, 'Chicane do Bosque'], [900, 'Lesmo'], [1250, 'Sob o anel antigo'], [1450, 'Chicane Veloz'], [1700, 'Reta Oposta'], [2080, 'Parabólica']],
+    stands: [[40, 240, 1], [280, 360, -1], [2120, 2260, -1]], bridges: [[1250, 'ANEL'], [180, 'PARQUE REAL']],
+    map: [[30, 82], [30, 60], [31, 40], [32, 26], [28, 20], [34, 14], [42, 16], [46, 22], [54, 20], [64, 18], [72, 22], [76, 30], [72, 40], [66, 50], [60, 62], [52, 74], [46, 84], [40, 90], [32, 90], [30, 82]] },
+  { id: 'riviera', name: 'Circuito Riviera', inspired: 'Mônaco', country: 'Principado da Riviera', length: 1800, width: 5, laps: 3, sky: 11, hz: 'city', theme: 'riviera', street: true,
+    desc: 'Rua estreita entre muros: subida do Cassino, o grampo do Hotel, o túnel, a chicane do porto e a Piscina. Errou, bateu.',
+    turns: [[130, 25, 85], [200, 150, -20], [400, 40, -60], [470, 30, 40], [520, 25, 80], [600, 30, -130], [680, 25, 80], [760, 25, 90], [790, 190, 40], [1010, 20, -60], [1035, 20, 60], [1120, 30, -70], [1200, 20, -35], [1222, 20, 35], [1290, 18, 40], [1310, 18, -40], [1420, 30, 120], [1500, 30, 70], [1600, 120, -12]],
+    hill: [[0, 2], [150, 2], [350, 14], [450, 15], [600, 10], [700, 6], [780, 3], [980, 0], [1500, 0], [1800, 2]],
+    names: [[130, 'Curva da Capela'], [220, 'Subida do Cassino'], [400, 'Cassino'], [600, 'Grampo do Hotel'], [760, 'Portier'], [830, 'Túnel'], [1010, 'Chicane do Porto'], [1120, 'Tabac'], [1200, 'Piscina'], [1420, 'Rascasse']],
+    tunnel: [820, 960], harbor: [1000, 1460], stands: [[1180, 1330, 1], [40, 120, 1]], bridges: [],
+    map: [[30, 70], [20, 64], [22, 54], [34, 46], [42, 36], [54, 28], [66, 24], [74, 30], [66, 38], [72, 44], [80, 40], [86, 46], [84, 56], [74, 62], [64, 60], [56, 66], [50, 76], [40, 80], [32, 78], [30, 70]] }
+];
+var CIRCMAP = {};
+function circBuild(c) {
+  const N = Math.ceil(c.length), k = new Float32Array(N);
+  for (const [s0, len, ang] of c.turns) { const a = ang * Math.PI / 180; for (let i = 0; i < len; i++) { const t = (i + .5) / len; k[(s0 + i) % N] += a * 2 * Math.sin(Math.PI * t) ** 2 / len } }
+  let th = new Float32Array(N + 1); for (let i = 0; i < N; i++) th[i + 1] = th[i] + k[i];
+  const drift = th[N]; for (let i = 0; i <= N; i++) th[i] -= drift * i / N;
+  // passa-alta circular: tira a deriva lenta do rumo (3 médias móveis ≈ gaussiana)
+  let sm = th.slice(0, N);
+  const r = c.hp || 150;
+  for (let pass = 0; pass < 3; pass++) {
+    const out = new Float32Array(N); let acc = 0;
+    for (let i = -r; i <= r; i++) acc += sm[(i % N + N) % N];
+    for (let i = 0; i < N; i++) { out[i] = acc / (2 * r + 1); acc += sm[(i + r + 1) % N] - sm[((i - r) % N + N) % N] }
+    sm = out;
+  }
+  const cen = new Float32Array(N + 1);
+  for (let i = 0; i < N; i++) { const t = Math.max(-1.1, Math.min(1.1, th[i] - sm[i])); cen[i + 1] = cen[i] + Math.tan(t) }
+  const tail = cen[N]; for (let i = 0; i <= N; i++) cen[i] -= tail * i / N;
+  c.cen = cen; c.N = N;
+  // zebras, brita e muros: por metro
+  c.kin = new Int8Array(N); c.kout = new Int8Array(N); c.grav = new Int8Array(N);
+  for (const [s0, len, ang] of c.turns) {
+    const d = Math.sign(ang), sharp = Math.abs(ang) / len;
+    for (let i = Math.floor(len * .12); i < len * .88; i++) c.kin[(s0 + i) % N] = d;
+    for (let i = Math.floor(len * .5); i < len + 14; i++) c.kout[(s0 + i) % N] = -d;
+    if (!c.street && sharp > .6) for (let i = Math.floor(len * .35); i < len + 46; i++) c.grav[(s0 + i) % N] = -d;
+  }
+  // mapa: comprimento acumulado do desenho
+  let acc = 0; c.mapLen = [0];
+  for (let i = 1; i < c.map.length; i++) { acc += Math.hypot(c.map[i][0] - c.map[i - 1][0], c.map[i][1] - c.map[i - 1][1]); c.mapLen.push(acc) }
+  CIRCMAP[c.id] = c;
+}
+CIRC_DEF.forEach(circBuild);
+const circMod = (s, L) => ((s % L) + L) % L;
+function circCenter(s) {
+  const c = CIRCMAP[route.circuit]; if (!c) return 0;
+  const u = circMod(s, c.N), i = Math.floor(u), f = u - i;
+  return c.cen[i] + (c.cen[i + 1] - c.cen[i]) * f;
+}
+function circHill(s) {
+  const c = CIRCMAP[route.circuit]; if (!c) return 0;
+  const u = circMod(s, c.length), H = c.hill;
+  let i = 1; while (i < H.length - 1 && H[i][0] < u) i++;
+  const [a, ha] = H[i - 1], [b, hb] = H[i], t = Math.max(0, Math.min(1, (u - a) / Math.max(1, b - a)));
+  return ha + (hb - ha) * (1 - Math.cos(t * Math.PI)) / 2;
+}
+function circMapPos(c, frac) {
+  const target = frac * c.mapLen[c.mapLen.length - 1];
+  let i = 1; while (i < c.mapLen.length - 1 && c.mapLen[i] < target) i++;
+  const t = (target - c.mapLen[i - 1]) / Math.max(.001, c.mapLen[i] - c.mapLen[i - 1]);
+  return [c.map[i - 1][0] + (c.map[i][0] - c.map[i - 1][0]) * t, c.map[i - 1][1] + (c.map[i][1] - c.map[i - 1][1]) * t];
+}
+// mapa da corrida (canto da tela) com você e os rivais
+function circMap(el) {
+  const c = CIRCMAP[route.circuit]; if (!c) return false;
+  const g = el.getContext('2d'); g.clearRect(0, 0, 180, 100);
+  const tx = p => [45 + p[0] * .9, 5 + p[1] * .9];
+  g.lineJoin = g.lineCap = 'round';
+  g.beginPath(); c.map.forEach((p, i) => { const [x, y] = tx(p); i ? g.lineTo(x, y) : g.moveTo(x, y) });
+  g.strokeStyle = '#0008'; g.lineWidth = 7; g.stroke(); g.strokeStyle = '#d8dfe2'; g.lineWidth = 3.4; g.stroke();
+  const [sx, sy] = tx(c.map[0]); g.fillStyle = '#d6ff60'; g.fillRect(sx - 3, sy - 3, 6, 6);
+  for (const r of rivals) { const [x, y] = tx(circMapPos(c, circMod(r.s, c.length) / c.length)); g.fillStyle = '#ff6a4d'; g.beginPath(); g.arc(x, y, 2.6, 0, 7); g.fill() }
+  const [px, py] = tx(circMapPos(c, circMod(z, c.length) / c.length));
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(px, py, 4.4, 0, 7); g.fill(); g.strokeStyle = '#0b1114'; g.lineWidth = 1.5; g.stroke();
+  return true;
+}
+function circSvg(c, cls) {
+  const d = c.map.map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' ');
+  return '<svg class="' + (cls || '') + '" viewBox="8 6 88 90" aria-hidden="true"><path d="' + d + '" fill="none" stroke="#0007" stroke-width="7" stroke-linejoin="round"/><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/><rect x="' + (c.map[0][0] - 2.5) + '" y="' + (c.map[0][1] - 2.5) + '" width="5" height="5" fill="#d6ff60"/></svg>';
+}
+
+// ---------- Cenário ----------
+const circShade = (hex, f) => { const n = parseInt(hex.slice(1), 16); const r = Math.round(((n >> 16) & 255) * f), g = Math.round(((n >> 8) & 255) * f), b = Math.round((n & 255) * f); return 'rgb(' + r + ',' + g + ',' + b + ')' };
+const CIRC_ADS = ['CURVAS DO PARÁ', 'PISTA STUDIO', 'AÇAÍ TURBO', 'GUAMÁ PNEUS', 'BELÉM MOTORS', 'TACACÁ ENERGY', 'CUPUAÇU OIL', 'RIO GUAMÁ'];
+function circLit() { return night ? .48 : raining ? .78 : dayPhase === 'dusk' ? .86 : 1 }
+function drawCircuit(project, strip, origin) {
+  const c = CIRCMAP[route.circuit]; if (!c) return;
+  const E = route.width, L = c.length, N = c.N, lit = circLit(), lite = typeof liteGraphics === 'function' && liteGraphics();
+  const T = (hex, f = 1) => circShade(hex, lit * f);
+  const runoff = c.street ? .45 : 9.5;
+  // 1) chão: brita, zebras, linhas, pit lane
+  const nearTo = origin + (lite ? 170 : 250);
+  for (let b = Math.floor(nearTo / 2) * 2; b > origin + .7; b -= 2) {
+    const a = Math.max(b - 2, origin + .62), u = Math.floor(circMod(b - 1, L)) % N;
+    const gv = c.grav[u];
+    if (gv) strip(a, b, gv > 0 ? E + 1.9 : -E - runoff + .6, gv > 0 ? E + runoff - .6 : -E - 1.9, T(Math.floor(b / 4) % 2 ? '#cbb48b' : '#c4ac82'), .01);
+    const kc = Math.floor(b / 2) % 2 ? '#d93a2f' : '#f1efe8';
+    for (const sd of [c.kin[u], c.kout[u]]) if (sd) strip(a, b, sd > 0 ? E - .18 : -E - .85, sd > 0 ? E + .85 : -E + .18, T(kc), .03);
+    // pit lane e muro dos boxes à esquerda na reta principal
+    const pit = u > L - 360 || u < 170;
+    if (pit && !c.street) {
+      strip(a, b, -E - 9, -E - 2.2, T('#4a4d50'), .012);
+      if (Math.floor(b / 3) % 2) strip(a, b, -E - 5.65, -E - 5.5, T('#e8e4d6'), .02);
+    }
+  }
+  // grid de largada e linha de chegada
+  const laps = typeof raceDistance === 'function' ? Math.round(raceDistance() / L) : 3;
+  for (let n = 0; n <= laps; n++) {
+    const s = n * L;
+    if (s < origin + .65 || s > origin + 200) continue;
+    for (let i = 0; i < 14; i++) { const l0 = -E + i * E / 7; strip(s - .6, s, l0, l0 + E / 7, T(i % 2 ? '#f2f2ea' : '#1b1e20'), .034); strip(s, s + .6, l0, l0 + E / 7, T(i % 2 ? '#1b1e20' : '#f2f2ea'), .034) }
+  }
+  if (origin < 40) {
+    const wl = Math.min(1.85, E * .42);
+    for (const [gs, gl] of [[19, -1], [19, 1], [13, -1], [13, 1], [7, -1], [7, 1], [1, 2.7 / wl], [-7, -1], [-7, 1], [-13, 0]]) {
+      const s = gs + 1.2, l = gl * wl;
+      if (s < origin + .8) continue;
+      strip(s, s + .14, l - .9, l + .9, T('#efeee6'), .03);
+      strip(s - 1.2, s + .14, l - .9, l - .78, T('#efeee6'), .03); strip(s - 1.2, s + .14, l + .78, l + .9, T('#efeee6'), .03);
+    }
+  }
+  // 2) objetos ao lado da pista, de trás para a frente
+  const items = [], far = origin + (lite ? 260 : 380);
+  const seg = c.street ? 14 : 12;
+  for (let s = Math.floor(far / seg) * seg; s > origin + 1.5; s -= seg) {
+    const u = circMod(s, L), seed = Math.floor(s / seg) * 7 + 13;
+    for (const sd of [-1, 1]) {
+      if (c.street) {
+        const inHarbor = c.harbor && sd < 0 && u > c.harbor[0] && u < c.harbor[1];
+        const inTunnel = c.tunnel && u > c.tunnel[0] - 6 && u < c.tunnel[1] + 6;
+        if (!inHarbor && !inTunnel) items.push({ s, k: 'bld', sd, seed, h: 12 + rand(seed + sd) * 26, len: seg - 1 });
+      } else {
+        const pitZone = sd < 0 && (u > L - 360 || u < 170);
+        const stand = (c.stands || []).some(([a, b2, side]) => side === sd && u >= a && u <= b2) || (sd > 0 && (u > L - 300 || u < 120));
+        if (pitZone) { if (Math.floor(s / seg) % 2 === 0) items.push({ s, k: 'pit', sd, seed, len: seg * 2 }) }
+        else if (stand) items.push({ s, k: 'stand', sd, seed, len: seg });
+        else {
+          const nTrees = lite ? 1 : 2;
+          for (let t = 0; t < nTrees; t++) {
+            const sd2 = seed * 3 + t * 17 + sd;
+            if (rand(sd2) < .18) continue;
+            items.push({ s: s - rand(sd2 + 1) * seg, k: 'tree', sd, seed: sd2, off: E + runoff + 5 + rand(sd2 + 2) * (t ? 34 : 14), size: c.theme === 'bosque' ? 14 + rand(sd2 + 3) * 10 : 9 + rand(sd2 + 3) * 7 });
+          }
+        }
+      }
+      if (Math.floor(s / seg) % 5 === 0 && !c.street) items.push({ s: s - 3, k: 'ad', sd, seed });
+      if (Math.floor(s / seg) % 25 === 3) items.push({ s: s - 5, k: 'marshal', sd: -sd, seed });
+    }
+  }
+  if (c.harbor) for (let s = Math.floor(far / 40) * 40; s > origin + 3; s -= 40) { const u = circMod(s, L); if (u > c.harbor[0] && u < c.harbor[1]) items.push({ s, k: 'yacht', sd: -1, seed: Math.floor(s / 40) }) }
+  items.sort((p, q) => q.s - p.s);
+  // muro/guard-rail contínuo (desenhado por trechos, de trás para frente, intercalado com os objetos)
+  const railFrom = origin + (lite ? 160 : 230);
+  let ri = 0;
+  const railTo = upto => {
+    for (; ri <= 0 && false;);
+  };
+  const railSeg = (a, b) => {
+    const u = circMod(b, L);
+    for (const sd of [-1, 1]) {
+      if (c.street && c.harbor && sd < 0 && u > c.harbor[0] && u < c.harbor[1]) { /* mureta do porto */ }
+      const l = sd * (E + runoff + (c.grav[Math.floor(u) % N] === sd ? 1.5 : 0));
+      const tyre = !c.street && c.grav[Math.floor(u) % N] === sd;
+      const h0 = .05, h1 = tyre ? 1.0 : c.street ? 1.05 : .82;
+      poly([project(a, l, h0), project(b, l, h0), project(b, l, h1), project(a, l, h1)], tyre ? T(Math.floor(b / 2) % 2 ? '#c8302a' : '#e9e6df') : T(c.street ? '#c9ccc9' : '#a9afb2'));
+      if (!tyre) poly([project(a, l, h1 - .14), project(b, l, h1 - .14), project(b, l, h1), project(a, l, h1)], T('#e2e5e5'));
+      if (!c.street && !lite && b - origin < 120) { // tela de proteção
+        poly([project(a, l, h1), project(b, l, h1), project(b, l, 3.6), project(a, l, 3.6)], night ? 'rgba(40,46,50,.18)' : 'rgba(205,214,218,.16)');
+        if (Math.floor(b) % 6 < 2) { const [px, py, k] = project(b, l, 0), top = project(b, l, 3.7); ctx.fillStyle = T('#8d9599'); ctx.fillRect(px - k * .04, top[1], k * .08, py - top[1]) }
+      }
+    }
+  };
+  let railCursor = Math.floor(railFrom / 2) * 2;
+  const drawRailsDownTo = s => { for (; railCursor > Math.max(s, origin + .9); railCursor -= 2) railSeg(Math.max(railCursor - 2, origin + .7), railCursor) };
+  for (const it of items) {
+    drawRailsDownTo(it.s + 2);
+    try { circItem(it, project, c, E, runoff, T, lit) } catch (e) { }
+  }
+  drawRailsDownTo(origin);
+  // placas de distância antes das freadas fortes
+  if (typeof drawTrialSigns === 'function') {
+    const signs = [];
+    for (const [s0, len, ang] of c.turns) if (Math.abs(ang) / len > 1.2) for (const [d, t] of [[150, '150'], [100, '100'], [50, '50']]) {
+      for (let n = 0; n <= laps; n++) { const s = n * L + s0 - d; if (s > origin + 3 && s < origin + 165) signs.push([s, t]) }
+    }
+    drawTrialSigns(project, origin, signs);
+  }
+}
+function circItem(it, project, c, E, runoff, T, lit) {
+  const sd = it.sd;
+  if (it.k === 'tree') {
+    const [px, py, k] = project(it.s, sd * it.off); if (k < .25) return;
+    const H = it.size * k;
+    if (c.theme === 'bosque') { // pinheiros escuros
+      ctx.fillStyle = T('#3b2c20'); ctx.fillRect(px - k * .25, py - H * .25, k * .5, H * .25);
+      for (let i = 0; i < 3; i++) {
+        const y0 = py - H * (.18 + i * .25), wid = H * (.36 - i * .08);
+        poly([[px - wid, y0], [px + wid, y0], [px, y0 - H * .42]], T(i % 2 ? '#1f4a2c' : '#24553a'));
+        poly([[px, y0], [px + wid, y0], [px, y0 - H * .42]], T('#173a22'));
+      }
+      return;
+    }
+    const im = images['tree' + (it.seed % 2)];
+    if (ready(im)) { const wd = H * im.naturalWidth / im.naturalHeight; ctx.save(); if (lit < .95) ctx.globalAlpha = 1; ctx.drawImage(lit < .7 ? filteredImage(im, 'brightness(.5)') : im, px - wd / 2, py - H, wd, H); ctx.restore() }
+    else { ctx.fillStyle = T('#4a3626'); ctx.fillRect(px - k * .2, py - H * .4, k * .4, H * .4); ctx.fillStyle = T('#3f6b33'); ctx.beginPath(); ctx.arc(px, py - H * .62, H * .33, 0, 7); ctx.fill() }
+    return;
+  }
+  if (it.k === 'stand') { // arquibancada com torcida
+    const l0 = sd * (E + runoff + 3), l1 = sd * (E + runoff + 16), a = it.s, b = it.s + it.len - .4, rows = 7;
+    if (project(b, l0)[2] < .3) return;
+    poly([project(a, l0, 0), project(b, l0, 0), project(b, l1, 9), project(a, l1, 9)], T('#7d858a'));
+    const near = project(a, l0)[2] > 3;
+    for (let r = 0; r < rows; r++) {
+      const t0 = r / rows, t1 = (r + .55) / rows, la = l0 + (l1 - l0) * t0, lb = l0 + (l1 - l0) * t1;
+      poly([project(a, la, 9 * t0 + .5), project(b, la, 9 * t0 + .5), project(b, lb, 9 * t1 + .5), project(a, lb, 9 * t1 + .5)], T(r % 2 ? '#2f5d8a' : '#c33b34'));
+      if (near && !night) for (let j = 0; j < 22; j++) {
+        if (rand(it.seed * 31 + r * 7 + j) < .22) continue;
+        const s = a + (j + .5) * (b - a) / 22, [x, y, k] = project(s, (la + lb) / 2, 9 * (t0 + t1) / 2 + .55);
+        ctx.fillStyle = ['#f3d34a', '#f4f1ea', '#e24c3a', '#2c7be0', '#28a35a', '#1d2430'][(j * 3 + r * 7 + it.seed) % 6];
+        ctx.fillRect(x - k * .13, y - k * .36, k * .26, k * .36);
+        ctx.fillStyle = '#d9a77f'; ctx.fillRect(x - k * .08, y - k * .5, k * .16, k * .14);
+      }
+    }
+    poly([project(a, l1, 9), project(b, l1, 9), project(b, l1, 12), project(a, l1, 12)], T('#596166'));
+    poly([project(a, l0 + (l1 - l0) * .2, 12.4), project(b, l0 + (l1 - l0) * .2, 12.4), project(b, l1, 12.4), project(a, l1, 12.4)], T('#d8dcdc'));
+    return;
+  }
+  if (it.k === 'pit') { // prédio dos boxes
+    const l0 = -(E + 11), l1 = -(E + 24), a = it.s, b = it.s + it.len - .3;
+    if (project(b, l0)[2] < .3) return;
+    poly([project(a, -(E + 1.6), 0), project(b, -(E + 1.6), 0), project(b, -(E + 1.6), 1.1), project(a, -(E + 1.6), 1.1)], T('#d7d9d6')); // muro dos boxes
+    poly([project(a, l0, 0), project(b, l0, 0), project(b, l0, 8), project(a, l0, 8)], T('#e7e9ea'));
+    for (let g = 0; g < 4; g++) {
+      const s0 = a + g * (b - a) / 4 + .6, s1 = a + (g + 1) * (b - a) / 4 - .6;
+      poly([project(s0, l0, 0), project(s1, l0, 0), project(s1, l0, 4.2), project(s0, l0, 4.2)], T(night ? '#f2e3b0' : '#2a2f33'));
+      poly([project(s0, l0, 4.4), project(s1, l0, 4.4), project(s1, l0, 5.3), project(s0, l0, 5.3)], T(['#c8302a', '#1f5fbf', '#f2c230', '#1d8a4c', '#e86a1c'][(g + it.seed) % 5]));
+    }
+    poly([project(a, l0, 8), project(b, l0, 8), project(b, l1, 8), project(a, l1, 8)], T('#c3c7c9'));
+    poly([project(a, l0, 8), project(b, l0, 8), project(b, l0, 9.2), project(a, l0, 9.2)], T('#0e2a3d'));
+    return;
+  }
+  if (it.k === 'ad') { // placa de patrocínio
+    const l = sd * (E + runoff - .2), a = it.s, b = it.s + 6;
+    const p = [project(a, l, .9), project(b, l, .9), project(b, l, 2.1), project(a, l, 2.1)];
+    if (p[0][2] < .6) return;
+    poly(p, T(['#0e2a3d', '#c8302a', '#1d8a4c', '#f2c230'][it.seed % 4]));
+    const [cx, cy, k] = project(a + 3, l, 1.32);
+    if (k > 6) { ctx.font = '800 ' + Math.min(40, k * .55) + 'px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = it.seed % 4 === 3 ? '#1b1b1b' : '#fff'; ctx.fillText(CIRC_ADS[it.seed % CIRC_ADS.length], cx, cy, Math.abs(p[1][0] - p[0][0]) * .92) }
+    return;
+  }
+  if (it.k === 'marshal') {
+    const l = sd * (E + runoff + 1.2), [px, py, k] = project(it.s, l); if (k < .8) return;
+    ctx.fillStyle = T('#e9ecec'); ctx.fillRect(px - k * .8, py - k * 2.2, k * 1.6, k * 2.2);
+    ctx.fillStyle = T('#c8302a'); ctx.fillRect(px - k * .8, py - k * 2.4, k * 1.6, k * .3);
+    ctx.fillStyle = T('#f08a24'); ctx.fillRect(px + k * 1, py - k * 1.6, k * .36, k * 1.6);
+    ctx.fillStyle = '#f5d218'; ctx.fillRect(px + k * 1.36, py - k * 2.2, k * .55, k * .38);
+    return;
+  }
+  if (it.k === 'bld') { // Riviera: prédios colados na rua
+    const l = sd * (E + 2.6), a = it.s, b = it.s + it.len, H = it.h;
+    const p0 = project(a, l, 0); if (p0[2] < .25) return;
+    const col = ['#efe2c8', '#e9c9a8', '#f3e6d3', '#d9b38c', '#f0d9c0', '#e6d1b8'][it.seed % 6];
+    poly([project(a, l, 0), project(b, l, 0), project(b, l, H), project(a, l, H)], T(col));
+    poly([project(a, l, H), project(b, l, H), project(b, l, H + .8), project(a, l, H + .8)], T('#b0765a'));
+    if (p0[2] > 1.2) for (let f = 1; f < H / 3.2; f++) for (let j = 0; j < 3; j++) {
+      const s0 = a + (j + .3) * it.len / 3, s1 = s0 + it.len / 3 * .45;
+      poly([project(s0, l, f * 3.2 - 1.8), project(s1, l, f * 3.2 - 1.8), project(s1, l, f * 3.2 - .3), project(s0, l, f * 3.2 - .3)], night ? (rand(it.seed + f * 3 + j) < .5 ? '#f6d78a' : '#28303a') : T('#4f6f86'));
+    }
+    poly([project(a, sd * (E + .2), 0), project(b, sd * (E + .2), 0), project(b, l, 0), project(a, l, 0)], T('#b9b5ab')); // calçada
+    return;
+  }
+  if (it.k === 'yacht') { // porto: mar e iates
+    const a = it.s, b = it.s + 40;
+    poly([project(a, -(E + 1.2), -.4), project(b, -(E + 1.2), -.4), project(b, -(E + 420), -.4), project(a, -(E + 420), -.4)], night ? '#122238' : T('#2f7aa3'));
+    for (let j = 0; j < 2; j++) {
+      const s = a + 10 + j * 18, l = -(E + 9 + ((it.seed + j) % 3) * 14), [px, py, k] = project(s, l, 0);
+      if (k < .4) continue;
+      const len = k * (9 + (it.seed + j) % 3 * 4);
+      poly([[px - len / 2, py - k * .9], [px + len / 2, py - k * .9], [px + len * .42, py], [px - len * .45, py]], T('#f6f6f2'));
+      ctx.fillStyle = T('#d9e3ea'); ctx.fillRect(px - len * .22, py - k * 2.1, len * .4, k * 1.2);
+      ctx.fillStyle = T('#203848'); ctx.fillRect(px - len * .18, py - k * 1.85, len * .32, k * .35);
+      ctx.fillStyle = T('#c9cdd0'); ctx.fillRect(px - k * .05, py - k * 7, k * .1, k * 5);
+    }
+    return;
+  }
+}
+// objetos por cima da pista (pórtico de largada, pontes, túnel): ordenados junto com os carros
+function circProps(origin) {
+  const c = CIRCMAP[route.circuit]; if (!c) return [];
+  const out = [], L = c.length, laps = Math.round(raceDistance() / L);
+  for (let n = 0; n <= laps; n++) { const s = n * L - 2; if (s > origin + 2 && s < origin + 330) out.push({ s, prop: 'circ', kind: 'gantry' }) }
+  for (let n = -1; n <= laps; n++) for (const [u, txt] of (c.bridges || [])) { const s = n * L + u; if (s > origin + 2 && s < origin + 330) out.push({ s, prop: 'circ', kind: 'bridge', txt }) }
+  if (c.tunnel) for (let n = -1; n <= laps; n++) for (let u = c.tunnel[0]; u < c.tunnel[1]; u += 8) { const s = n * L + u; if (s > origin - 8 && s < origin + 200) out.push({ s, half: 8, prop: 'circ', kind: 'tunnel', first: u === c.tunnel[0] }) }
+  return out;
+}
+function drawCircProp(project, origin, it) {
+  const c = CIRCMAP[route.circuit]; if (!c) return;
+  const E = route.width, lit = circLit(), T = (hex, f = 1) => circShade(hex, lit * f);
+  if (it.kind === 'tunnel') {
+    const a = Math.max(it.s, origin + .8), b = it.s + 8, W = E + 1.2, H = 6;
+    poly([project(a, -W, 0), project(b, -W, 0), project(b, -W, H), project(a, -W, H)], T('#3a3a38', .7));
+    poly([project(a, W, 0), project(b, W, 0), project(b, W, H), project(a, W, H)], T('#45443f', .7));
+    poly([project(a, -W, H), project(b, -W, H), project(b, W, H), project(a, W, H)], T('#2a2a28', .7));
+    const [lx, ly, k] = project(b, 0, H - .1); ctx.fillStyle = '#ffe9a8'; ctx.fillRect(lx - k * .9, ly, k * 1.8, Math.max(1, k * .12));
+    if (it.first) poly([project(a, -W - 2, H), project(a, W + 2, H), project(a, W + 2, H + 3.5), project(a, -W - 2, H + 3.5)], T('#d8cdb8'));
+    return;
+  }
+  if (it.kind === 'gantry') {
+    const s = it.s, W = E + 1.6;
+    for (const sd of [-1, 1]) { const [px, py, k] = project(s, sd * W), top = project(s, sd * W, 7.2); ctx.fillStyle = T('#5d6468'); ctx.fillRect(px - k * .22, top[1], k * .44, py - top[1]) }
+    poly([project(s, -W, 6.1), project(s, W, 6.1), project(s, W, 7.3), project(s, -W, 7.3)], T('#1b2328'));
+    const [cx, cy, k] = project(s, 0, 6.68);
+    if (k > 2.5) {
+      ctx.font = '900 ' + Math.min(64, k * .62) + 'px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = '#d6ff60';
+      ctx.fillText('CURVAS GP', cx - k * E * .45, cy + k * .2, k * 3.2);
+      // luzes de largada: acendem na contagem e apagam na largada
+      const on = typeof startCountdown === 'number' && startCountdown > 0 && elapsed < 6 ? Math.min(5, Math.ceil((3 - startCountdown) / .6 + .01)) : 0;
+      for (let i = 0; i < 5; i++) {
+        const lx = cx + k * (.9 + i * .78);
+        ctx.fillStyle = '#0a0c0d'; ctx.fillRect(lx - k * .32, cy - k * .5, k * .64, k * 1);
+        ctx.fillStyle = i < on ? '#ff2a1a' : '#3a1512'; ctx.beginPath(); ctx.arc(lx, cy - k * .14, k * .2, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(lx, cy + k * .26, k * .2, 0, 7); ctx.fill();
+      }
+    }
+    return;
+  }
+  if (it.kind === 'bridge') {
+    const s = it.s, W = E + 14;
+    for (const sd of [-1, 1]) poly([project(s, sd * (E + 3), 0), project(s + 2.5, sd * (E + 3), 0), project(s + 2.5, sd * (E + 3), 5.4), project(s, sd * (E + 3), 5.4)], T('#7b8184'));
+    poly([project(s, -W, 5.4), project(s, W, 5.4), project(s, W, 7.6), project(s, -W, 7.6)], T(c.theme === 'parque' ? '#b9b1a3' : '#e9ebe8'));
+    poly([project(s, -W, 7.6), project(s, W, 7.6), project(s, W, 8.4), project(s, -W, 8.4)], T('#8c9295'));
+    const [cx, cy, k] = project(s, 0, 6.5);
+    if (k > 2) { ctx.font = '900 ' + Math.min(72, k * .95) + 'px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = c.theme === 'parque' ? '#6a4b33' : '#c8302a'; ctx.fillText(it.txt, cx, cy + k * .35, k * E * 1.8) }
+    return;
+  }
+}
+
+// ---------- Tela do modo Circuitos e campeonato ----------
+var CIRC = { prevMode: null, prevRoute: null, run: null, screen: false, result: false, tab: 'race', pick: 'vale', car: null, laps: 'std', diff: 1, tod: 'day', wx: 'sun' };
+const CIRC_PTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1], CIRC_PAY = [700, 480, 340, 240, 170, 120, 80, 50, 30, 15];
+function circStore() { try { return JSON.parse(localStorage.getItem('pista-circ-v1')) || {} } catch (e) { return {} } }
+function circSave(d) { try { localStorage.setItem('pista-circ-v1', JSON.stringify(d)) } catch (e) { } }
+function circRouteIdx(id) { return routes.findIndex(r => r.circuit === id) }
+const circMode = () => { try { return document.getElementById('gameMode').value === 'circuit' } catch (e) { return false } };
+const circFmt = t => { if (!t) return '—'; const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + s.toFixed(2).padStart(5, '0').replace('.', ',') };
+function circLapsFor(c, kind) { return kind === 'short' ? Math.max(1, c.laps - 1) : kind === 'long' ? c.laps + 2 : c.laps }
+function circOwnedCars() { return cars.map((_, i) => i).filter(i => carOwned(i)) }
+function circThumb(m) { try { return arrThumb(m, 'fr') } catch (e) { return images['car' + m]?.src || '' } }
+function openCircuits(tab) {
+  if (mode !== 'menu') { try { backToGarage() } catch (e) { } }
+  document.getElementById('quickStart')?.remove();
+  CIRC.screen = true; if (tab) CIRC.tab = tab;
+  if (CIRC.car === null || !carOwned(CIRC.car)) CIRC.car = carOwned($('car').selectedIndex) ? $('car').selectedIndex : circOwnedCars()[0] ?? 0;
+  CIRC.diff = +($('difficulty')?.value || 1);
+  let box = document.getElementById('circScreen');
+  if (!box) { box = document.createElement('div'); box.id = 'circScreen'; document.body.append(box); box.addEventListener('click', circClick) }
+  box.hidden = false; circRender();
+}
+function closeCircuits() { const b = document.getElementById('circScreen'); if (b) b.hidden = true; CIRC.screen = false }
+function circChamp() { const d = circStore(); return d.champ || null }
+function circRender() {
+  const box = document.getElementById('circScreen'); if (!box) return;
+  const d = circStore(), ch = d.champ, recs = d.rec || {};
+  const tabs = [['race', 'Corrida'], ['champ', 'Campeonato'], ['rec', 'Recordes']].map(([k, t]) => '<button type="button" data-c="tab" data-v="' + k + '" class="' + (CIRC.tab === k ? 'on' : '') + '">' + t + '</button>').join('');
+  let body = '';
+  const carRow = (sel, lock) => '<h3>Carro</h3><div class="cCars">' + circOwnedCars().map(m => '<button type="button" data-c="car" data-v="' + m + '" class="' + (sel === m ? 'on' : '') + '"' + (lock ? ' disabled' : '') + '><img alt="" loading="lazy" src="' + circThumb(m) + '"><span>' + String($('car').options[m]?.text || cars[m].name).split('·')[0].trim() + '</span></button>').join('') + '</div>';
+  const opt = (key, list) => '<div class="cSeg">' + list.map(([v, t]) => '<button type="button" data-c="' + key + '" data-v="' + v + '" class="' + (String(CIRC[key]) === String(v) ? 'on' : '') + '">' + t + '</button>').join('') + '</div>';
+  if (CIRC.tab === 'race') {
+    body = '<h3>Circuito</h3><div class="cGrid">' + CIRC_DEF.map(c => {
+      const r = recs[c.id] || {};
+      return '<button type="button" data-c="pick" data-v="' + c.id + '" class="cCard ' + (CIRC.pick === c.id ? 'on' : '') + '">' + circSvg(c, 'cMap') +
+        '<b>' + c.name + '</b><small>Inspirado em ' + c.inspired + ' · ' + c.country + '</small>' +
+        '<span class="cFacts">' + (c.length / 1000).toFixed(1).replace('.', ',') + ' km · ' + c.laps + ' voltas' + (c.street ? ' · rua' : '') + '</span>' +
+        '<span class="cRec">Melhor volta ' + circFmt(r.lap) + (r.win ? ' · ' + r.win + ' vitória' + (r.win > 1 ? 's' : '') : '') + '</span></button>';
+    }).join('') + '</div>' +
+      '<p class="cDesc">' + CIRCMAP[CIRC.pick].desc + '</p>' + carRow(CIRC.car) +
+      '<div class="cOpts"><div><h3>Voltas</h3>' + opt('laps', [['short', 'Curta'], ['std', 'Padrão'], ['long', 'Longa']]) + '</div>' +
+      '<div><h3>Adversários</h3>' + opt('diff', [[0, 'Fácil'], [1, 'Médio'], [2, 'Difícil'], [3, 'Pro']]) + '</div>' +
+      '<div><h3>Horário</h3>' + opt('tod', [['day', 'Dia'], ['dusk', 'Fim de tarde'], ['night', 'Noite']]) + '</div>' +
+      '<div><h3>Clima</h3>' + opt('wx', [['sun', 'Sol'], ['rain', 'Chuva']]) + '</div></div>' +
+      '<button type="button" class="cGo" data-c="go">🏁 Largar · ' + CIRCMAP[CIRC.pick].name + ' · ' + circLapsFor(CIRCMAP[CIRC.pick], CIRC.laps) + ' voltas</button>';
+  } else if (CIRC.tab === 'champ') {
+    if (!ch) {
+      body = '<div class="cIntro"><b>Temporada Curvas GP</b><p>4 etapas, uma em cada circuito, contra os mesmos 9 pilotos. Pontos de 25 a 1 para os 10 primeiros. O campeão leva <b>2.500 créditos</b> e o troféu.</p><ol class="cRounds">' +
+        CIRC_DEF.map((c, i) => '<li><span>' + (i + 1) + '</span>' + circSvg(c, 'cMini') + '<b>' + c.name + '</b><small>' + c.inspired + '</small></li>').join('') + '</ol></div>' +
+        carRow(CIRC.car) + '<div class="cOpts"><div><h3>Adversários</h3>' + opt('diff', [[0, 'Fácil'], [1, 'Médio'], [2, 'Difícil'], [3, 'Pro']]) + '</div></div>' +
+        '<button type="button" class="cGo" data-c="champNew">🏆 Começar temporada</button>';
+    } else {
+      const table = Object.entries(ch.table).sort((a, b) => b[1] - a[1]);
+      const done = ch.round >= CIRC_DEF.length;
+      body = '<div class="cIntro"><b>Temporada Curvas GP</b> · carro: ' + String($('car').options[ch.car]?.text || '').split('·')[0] + ' · ' + ['Fácil', 'Médio', 'Difícil', 'Pro'][ch.diff] + '</div><ol class="cRounds">' +
+        CIRC_DEF.map((c, i) => '<li class="' + (i < ch.round ? 'done' : i === ch.round ? 'next' : '') + '"><span>' + (i + 1) + '</span>' + circSvg(c, 'cMini') + '<b>' + c.name + '</b><small>' + (ch.res[i] ? ch.res[i] + 'º lugar' : i === ch.round ? 'próxima etapa' : c.inspired) + '</small></li>').join('') + '</ol>' +
+        '<h3>Classificação</h3>' + (table.length ? '' : '<p class="cNote">A tabela aparece depois da 1ª etapa.</p>') + '<table class="cTable"><tbody>' + table.map(([n, p], i) => '<tr class="' + (n === 'Você' ? 'me' : '') + '"><td>' + (i + 1) + '</td><td>' + n + '</td><td>' + p + ' pts</td></tr>').join('') + '</tbody></table>' +
+        (done ? '<p class="cChampion">' + (table[0][0] === 'Você' ? '🏆 Você é o campeão da temporada!' : 'Campeão: ' + table[0][0] + '. Você terminou em ' + (table.findIndex(t => t[0] === 'Você') + 1) + 'º.') + '</p><button type="button" class="cGo" data-c="champReset">Nova temporada</button>'
+          : '<button type="button" class="cGo" data-c="champGo">🏁 Correr etapa ' + (ch.round + 1) + ' · ' + CIRC_DEF[ch.round].name + '</button><button type="button" class="cGhost" data-c="champReset">Abandonar temporada</button>');
+    }
+  } else {
+    body = '<table class="cTable cRecs"><thead><tr><th>Circuito</th><th>Melhor volta</th><th>Melhor corrida</th><th>Vitórias</th></tr></thead><tbody>' + CIRC_DEF.map(c => { const r = recs[c.id] || {}; return '<tr><td>' + c.name + '<small>' + c.inspired + '</small></td><td>' + circFmt(r.lap) + '</td><td>' + circFmt(r.race) + '</td><td>' + (r.win || 0) + '</td></tr>' }).join('') + '</tbody></table>' +
+      '<p class="cNote">Títulos de campeão: ' + (d.titles || 0) + '</p>';
+  }
+  box.innerHTML = '<div class="cWrap"><div class="cHead"><div><small>GRANDES PRÊMIOS · CIRCUITOS INSPIRADOS NOS MAIS FAMOSOS DO MUNDO</small><h2>🏎️ Circuitos</h2></div><div class="cCred">' + career.credits + ' créditos</div><button type="button" data-c="close" class="cBack">← Voltar</button></div><div class="cTabs">' + tabs + '</div>' + body + '</div>';
+}
+function circClick(e) {
+  const b = e.target.closest('[data-c]'); if (!b || b.disabled) return;
+  const k = b.dataset.c, v = b.dataset.v;
+  if (k === 'close') { closeCircuits(); try { showQuickStart() } catch (er) { } return }
+  if (k === 'tab') CIRC.tab = v;
+  else if (k === 'pick') CIRC.pick = v;
+  else if (k === 'car') CIRC.car = +v;
+  else if (['laps', 'tod', 'wx'].includes(k)) CIRC[k] = v;
+  else if (k === 'diff') CIRC.diff = +v;
+  else if (k === 'go') { circStart({ type: 'race', id: CIRC.pick, car: CIRC.car, laps: circLapsFor(CIRCMAP[CIRC.pick], CIRC.laps), diff: CIRC.diff, tod: CIRC.tod, wx: CIRC.wx }); return }
+  else if (k === 'champNew') { const d = circStore(); d.champ = { round: 0, car: CIRC.car, diff: CIRC.diff, table: {}, res: [] }; circSave(d) }
+  else if (k === 'champGo') { circChampGo(); return }
+  else if (k === 'champReset') { const d = circStore(); delete d.champ; circSave(d) }
+  circRender();
+}
+function circChampGo() {
+  const ch = circChamp(); if (!ch || ch.round >= CIRC_DEF.length) return;
+  const c = CIRC_DEF[ch.round], rain = (ch.round === 1 && Math.random() < .5);
+  circStart({ type: 'champ', round: ch.round, id: c.id, car: ch.car, laps: c.laps, diff: ch.diff, tod: ch.round === 3 ? 'dusk' : 'day', wx: rain ? 'rain' : 'sun' });
+}
+function circStart(cfg) {
+  const idx = circRouteIdx(cfg.id); if (idx < 0) return;
+  if (!carOwned(cfg.car)) { cfg.car = circOwnedCars()[0] ?? 0 }
+  const gm = $('gameMode');
+  if (!circMode()) { CIRC.prevMode = gm.value; CIRC.prevRoute = $('route').selectedIndex }
+  gm.value = 'circuit';
+  routes[idx].laps = cfg.laps;
+  $('route').selectedIndex = idx; $('car').selectedIndex = cfg.car; model = cfg.car;
+  if ($('difficulty')) $('difficulty').value = String(cfg.diff);
+  $('timeOfDay').value = cfg.tod; $('weather').value = cfg.wx; readEnvironment();
+  try { loadParts() } catch (e) { }
+  CIRC.run = { ...cfg, done: false };
+  closeCircuits(); document.getElementById('circResult')?.remove(); document.getElementById('quickStart')?.remove();
+  selectRoute();
+  $('start').click();
+}
+function circFinish() {
+  const R = CIRC.run, c = CIRCMAP[route.circuit]; if (!R || !c) return '';
+  const fin = raceDistance();
+  // quem ainda não cruzou a linha: tempo projetado pelo que falta e pela velocidade atual
+  const order = [{ n: 'Você', t: elapsed, s: z, me: true, done: true }, ...rivals.map(r => r.finish !== undefined ? { n: r.driver, t: r.finish, s: fin, done: true }
+    : { n: r.driver, t: elapsed + (fin - r.s) / Math.max(8, r.speed || 0), s: r.s, done: false, lapsDown: Math.floor((fin - r.s) / c.length) })]
+    .sort((a, b) => a.t - b.t);
+  const place = order.findIndex(o => o.me) + 1;
+  const d = circStore(); d.rec = d.rec || {}; const rec = d.rec[c.id] = d.rec[c.id] || {};
+  if (!rec.race || elapsed < rec.race) rec.race = +elapsed.toFixed(2);
+  try { const b = GT.best[GT.key]; if (b && (!rec.lap || b.t < rec.lap)) rec.lap = b.t } catch (e) { }
+  if (place === 1) rec.win = (rec.win || 0) + 1;
+  let text = ' · ' + place + 'º lugar no ' + c.name;
+  const pay = Math.round((CIRC_PAY[place - 1] || 0) * [.7, 1, 1.35, 1.7][R.diff || 0]);
+  let champTxt = '';
+  if (R.type === 'champ' && !R.done && d.champ && d.champ.round === R.round) {
+    const ch = d.champ;
+    order.forEach((o, i) => { ch.table[o.n] = (ch.table[o.n] || 0) + (CIRC_PTS[i] || 0) });
+    ch.res[R.round] = place; ch.round++;
+    champTxt = ' · +' + (CIRC_PTS[place - 1] || 0) + ' pts no campeonato';
+    if (ch.round >= CIRC_DEF.length) {
+      const rank = Object.entries(ch.table).sort((a, b) => b[1] - a[1]).findIndex(t => t[0] === 'Você') + 1;
+      const prize = [0, 2500, 1200, 600][rank] || 0;
+      if (prize) { career.credits += prize; champTxt += ' · Temporada encerrada em ' + rank + 'º · +' + prize + ' créditos' }
+      if (rank === 1) d.titles = (d.titles || 0) + 1;
+    }
+  }
+  R.done = true;
+  if (pay) career.credits += pay;
+  try { saveCareer() } catch (e) { }
+  circSave(d);
+  CIRC.lastOrder = order.map((o, i) => ({ n: o.n, me: o.me, gap: i === 0 ? '' : o.lapsDown > 0 ? '+' + o.lapsDown + (o.lapsDown > 1 ? ' voltas' : ' volta') : '+' + (o.t - order[0].t).toFixed(1).replace('.', ',') + ' s' }));
+  CIRC.lastPlace = place; CIRC.lastPay = pay;
+  CIRC.pending = true;
+  return text + (pay ? ' · +' + pay + ' créditos' : '') + champTxt;
+}
+function circShowResult() {
+  if (mode !== 'finish' || !CIRC.lastOrder) return;
+  document.getElementById('circResult')?.remove();
+  const R = CIRC.run, ch = circChamp(), c = CIRCMAP[route.circuit];
+  const box = document.createElement('div'); box.id = 'circResult';
+  const champBlock = R && R.type === 'champ' && ch ? '<h3>Campeonato · etapa ' + Math.min(ch.round, 4) + ' de 4</h3><table class="cTable">' + Object.entries(ch.table).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([n, p], i) => '<tr class="' + (n === 'Você' ? 'me' : '') + '"><td>' + (i + 1) + '</td><td>' + n + '</td><td>' + p + ' pts</td></tr>').join('') + '</table>' : '';
+  const next = R && R.type === 'champ' && ch && ch.round < CIRC_DEF.length;
+  box.innerHTML = '<div class="crCard"><small>' + (c ? c.name : '') + '</small><h2>' + (CIRC.lastPlace === 1 ? '🏆 Vitória!' : CIRC.lastPlace + 'º lugar') + '</h2>' +
+    '<table class="cTable">' + CIRC.lastOrder.map((o, i) => '<tr class="' + (o.me ? 'me' : '') + '"><td>' + (i + 1) + '</td><td>' + o.n + '</td><td>' + o.gap + '</td></tr>').join('') + '</table>' + champBlock +
+    (CIRC.lastPay ? '<p class="cNote">+' + CIRC.lastPay + ' créditos</p>' : '') +
+    '<div class="crBtns">' + (next ? '<button type="button" class="cGo" data-r="next">Próxima etapa · ' + CIRC_DEF[ch.round].name + '</button>' : '') +
+    '<button type="button" class="' + (next ? 'cGhost' : 'cGo') + '" data-r="screen">Voltar aos Circuitos</button><button type="button" class="cGhost" data-r="close">Ver a pista</button></div></div>';
+  document.body.append(box);
+  box.onclick = e => {
+    const b = e.target.closest('[data-r]'); if (!b) return;
+    if (b.dataset.r === 'close') { box.remove(); return }
+    box.remove();
+    if (b.dataset.r === 'next') { try { backToGarage() } catch (er) { } setTimeout(circChampGo, 60); return }
+    try { backToGarage() } catch (er) { }
+    setTimeout(() => openCircuits(R && R.type === 'champ' ? 'champ' : 'race'), 60);
+  };
+}
+// ao voltar para a garagem, devolve o modo e a pista que estavam antes
+setInterval(() => {
+  try {
+    if (mode === 'menu' && circMode() && !CIRC.screen) {
+      const gm = $('gameMode'); gm.value = CIRC.prevMode && CIRC.prevMode !== 'circuit' ? CIRC.prevMode : 'free';
+      if (CIRC.prevRoute !== null && routes[CIRC.prevRoute] && !routes[CIRC.prevRoute].circuit) $('route').selectedIndex = CIRC.prevRoute; else $('route').selectedIndex = 1;
+      try { gm.onchange() } catch (e) { }
+      document.getElementById('circResult')?.remove();
+    }
+    if (mode === 'race') document.getElementById('circResult')?.remove();
+  } catch (e) { }
+}, 400);
+// botão no menu da garagem
+(function circMenuButton() {
+  const add = () => {
+    if (document.getElementById('circOpen')) return true;
+    const arr = document.getElementById('arrOpen'); if (!arr) return false;
+    const b = document.createElement('button'); b.type = 'button'; b.id = 'circOpen';
+    b.innerHTML = '🏎️ Circuitos<small>4 circuitos inspirados em Interlagos, Spa, Monza e Mônaco · campeonato</small>';
+    b.onclick = () => openCircuits(); arr.after(b); return true;
+  };
+  let n = 0; const iv = setInterval(() => { if (add() || ++n > 40) clearInterval(iv) }, 300);
+})();
+
+// o resultado abre quando a comemoração da bandeirada termina (senão o fim da animação encerraria a próxima corrida)
+(function circHookFinish() {
+  try {
+    const orig = finishRunNow;
+    finishRunNow = function () { const r = orig.apply(this, arguments); if (CIRC.pending) { CIRC.pending = false; setTimeout(circShowResult, 250) } return r };
+  } catch (e) { }
+})();
+
+function circGravel() {
+  const c = CIRCMAP[route.circuit]; if (!c) return false;
+  const g = c.grav[Math.floor(circMod(z, c.length)) % c.N];
+  return !!g && Math.sign(x) === g && Math.abs(x) > route.width + 1.9;
+}
 
 </script>
   <script>if ('serviceWorker' in navigator && location.protocol === 'https:') { addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => { })); let had = !!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had) { had = true; return } try { if (sessionStorage.getItem('sw-reloaded')) return; sessionStorage.setItem('sw-reloaded', '1') } catch (e) { } if (typeof mode === 'undefined' || mode === 'menu') location.reload(); else try { toastAcc('🔄 Nova versão do jogo pronta: recarregue a página depois da corrida') } catch (e) { } }) }</script>
