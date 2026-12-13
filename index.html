@@ -1420,7 +1420,6 @@
           <option value="career">Carreira</option>
           <option value="free">Corrida livre</option>
           <option value="rivals">Duelo · rivais na pista</option>
-          <option value="grid">Grid · 10 carros, corrida de autódromo</option>
           <option value="street">Racha de rua · noite, trânsito e nitro</option>
           <option value="champ">Campeonato · 4 provas</option>
           <option value="daily">Desafio diário</option>
@@ -11558,7 +11557,7 @@
     const GH = { rec: null, play: null, last: -1, on: true };
     try { GH.on = localStorage.getItem('pista-studio-fantasma') !== '0' } catch (e) { }
     const ghKey = r => 'pista-studio-ghost-' + r;
-    function ghostEligible() { try { return !deliveryMode() && !chaseMode() } catch (e) { return false } }
+    function ghostEligible() { try { return !deliveryMode() && !chaseMode() && !route.circuit } catch (e) { return false } }
     function ghostStart() {
       GH.rec = null; GH.play = null; GH.last = -1;
       if (mode !== 'race' || !ghostEligible()) return;
@@ -13696,6 +13695,35 @@ body.circRace #circLaps { display: grid; gap: 2px; margin-top: 4px; font-size: 1
   #circScreen .cHead small { font-size: 10px }
 }
 
+#circScreen h3 .cHint { text-transform: none; letter-spacing: 0; font-weight: 400; color: #7f9197 }
+#circScreen .cCars button.locked { opacity: .78; border-style: dashed }
+#circScreen .cCars button.locked img { filter: grayscale(.85) brightness(.8) }
+#circScreen .cCars button.locked.can { opacity: 1; border-color: #d6ff6099 }
+#circScreen .cCars button.locked.can img { filter: none }
+#circScreen .cCars button em { font-style: normal; font-size: 10px; color: #c5d2d7; line-height: 1.2 }
+#circScreen .cCars button.locked.can em { color: #d6ff60; font-weight: 700 }
+#circScreen .cConfirm { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; background: #000a; padding: 16px }
+#circScreen .cConfirm > div { width: min(360px, 100%); padding: 18px; border-radius: 16px; background: #141d22; border: 1px solid #ffffff2a; text-align: center }
+#circScreen .cConfirm b { font-size: 18px }
+#circScreen .cConfirm p { color: #c5d2d7; margin: 6px 0 0 }
+#circScreen .cConfirm .cGo { margin: 14px 0 6px }
+#circScreen .cToast { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translate(-50%, 20px); opacity: 0; transition: .25s; z-index: 6; max-width: min(420px, 92vw); padding: 10px 16px; border-radius: 12px; background: #d6ff60; color: #0b1114; font-weight: 700; text-align: center; pointer-events: none }
+#circScreen .cToast.on { opacity: 1; transform: translate(-50%, 0) }
+#circScreen .cRankPick { margin-top: 10px }
+#circScreen .cRank { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 4px }
+#circScreen .cRank li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: #ffffff08; border: 1px solid #ffffff12 }
+#circScreen .cRank li.me { border-color: #d6ff60; background: #d6ff6014 }
+#circScreen .cRank li b { text-align: center; font-size: 16px }
+#circScreen .cRank li span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+#circScreen .cRank li small { color: #9fb0b7 }
+#circScreen .cRank li small.car { display: block; font-size: 11px }
+#circScreen .cRank li em { font-style: normal; font-weight: 800; font-variant-numeric: tabular-nums; color: #d6ff60 }
+#circScreen .cTabs { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch }
+#circScreen .cTabs::-webkit-scrollbar { display: none }
+#circScreen .cTabs button { flex: none; white-space: nowrap }
+@media (max-width: 600px) { #circScreen .cTabs button { padding: 8px 10px; font-size: 14px } }
+@media (max-width: 380px) { #circScreen .cRecs th, #circScreen .cRecs td { padding: 6px 4px; font-size: 12px } #circScreen .cRecs th { white-space: normal } }
+
 </style>
 <script>
 // ===================== Painel estilo GT · Grid de 10 carros · Sombra pelo sol =====================
@@ -13796,7 +13824,7 @@ function gtKey() { try { return 'r' + document.getElementById('route').selectedI
 function gtSaveBest() { try { localStorage.setItem('pista-gt-best-v1', JSON.stringify(GT.best)) } catch (e) { } }
 function gtLapDone(lapTime, trace) {
   const b = GT.best[GT.key];
-  GT.lastLap = lapTime;
+  GT.lastLap = lapTime; GT.raceBest = Math.min(GT.raceBest || Infinity, lapTime);
   if (!b || lapTime < b.t) { GT.best[GT.key] = { t: +lapTime.toFixed(3), tr: trace.map(n => +n.toFixed(2)) }; GT.newBest = 3; gtSaveBest() }
 }
 function gtTrack() {
@@ -13807,7 +13835,7 @@ function gtTrack() {
     return;
   }
   if (!GT.run || elapsed < GT.run.lastE - .01 || z < GT.run.lastZ - 30) {
-    GT.key = gtKey(); GT.run = { lap: Math.floor(z / length), start: elapsed, tr: [], lastE: elapsed, lastZ: z }; GT.lastLap = null; GT.newBest = 0;
+    GT.key = gtKey(); GT.run = { lap: Math.floor(z / length), start: elapsed, tr: [], lastE: elapsed, lastZ: z }; GT.lastLap = null; GT.raceBest = null; GT.newBest = 0;
   }
   const R = GT.run, lap = Math.floor(z / length);
   if (lap > R.lap && z < raceDistance()) {
@@ -14220,6 +14248,7 @@ function drawCircuit(project, strip, origin) {
     try { circItem(it, project, c, E, runoff, T, lit) } catch (e) { }
   }
   drawRailsDownTo(origin);
+  try { circGhostDraw(project, origin) } catch (e) { }
   // placas de distância antes das freadas fortes
   if (typeof drawTrialSigns === 'function') {
     const signs = [];
@@ -14385,7 +14414,7 @@ function drawCircProp(project, origin, it) {
 }
 
 // ---------- Tela do modo Circuitos e campeonato ----------
-var CIRC = { prevMode: null, prevRoute: null, run: null, screen: false, result: false, tab: 'race', pick: 'vale', car: null, laps: 'std', diff: 1, tod: 'day', wx: 'sun' };
+var CIRC = { rk: 'vale', rkp: 'all', ghost: true, prevMode: null, prevRoute: null, run: null, screen: false, result: false, tab: 'race', pick: 'vale', car: null, laps: 'std', diff: 1, tod: 'day', wx: 'sun' };
 const CIRC_PTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1], CIRC_PAY = [700, 480, 340, 240, 170, 120, 80, 50, 30, 15];
 function circStore() { try { return JSON.parse(localStorage.getItem('pista-circ-v1')) || {} } catch (e) { return {} } }
 function circSave(d) { try { localStorage.setItem('pista-circ-v1', JSON.stringify(d)) } catch (e) { } }
@@ -14410,9 +14439,14 @@ function circChamp() { const d = circStore(); return d.champ || null }
 function circRender() {
   const box = document.getElementById('circScreen'); if (!box) return;
   const d = circStore(), ch = d.champ, recs = d.rec || {};
-  const tabs = [['race', 'Corrida'], ['champ', 'Campeonato'], ['rec', 'Recordes']].map(([k, t]) => '<button type="button" data-c="tab" data-v="' + k + '" class="' + (CIRC.tab === k ? 'on' : '') + '">' + t + '</button>').join('');
+  const tabs = [['race', 'Corrida'], ['champ', 'Campeonato'], ['rank', 'Ranking online'], ['rec', 'Recordes']].map(([k, t]) => '<button type="button" data-c="tab" data-v="' + k + '" class="' + (CIRC.tab === k ? 'on' : '') + '">' + t + '</button>').join('');
   let body = '';
-  const carRow = (sel, lock) => '<h3>Carro</h3><div class="cCars">' + circOwnedCars().map(m => '<button type="button" data-c="car" data-v="' + m + '" class="' + (sel === m ? 'on' : '') + '"' + (lock ? ' disabled' : '') + '><img alt="" loading="lazy" src="' + circThumb(m) + '"><span>' + String($('car').options[m]?.text || cars[m].name).split('·')[0].trim() + '</span></button>').join('') + '</div>';
+  const carRow = (sel, lock) => '<h3>Carro <small class="cHint">· os com cadeado podem ser comprados aqui</small></h3><div class="cCars">' + cars.map((_, m) => m).sort((a, b) => carOwned(b) - carOwned(a)).map(m => {
+    if (carOwned(m)) return '<button type="button" data-c="car" data-v="' + m + '" class="' + (sel === m ? 'on' : '') + '"' + (lock ? ' disabled' : '') + '><img alt="" loading="lazy" src="' + circThumb(m) + '"><span>' + circCarName(m) + '</span></button>';
+    const [lv, price] = unlockReq(m), lvOk = pilotLevel() >= lv, cash = career.credits >= price;
+    const why = !lvOk ? 'Nível ' + lv : !cash ? 'Faltam ' + (price - career.credits) : 'Comprar';
+    return '<button type="button" data-c="buy" data-v="' + m + '" class="locked' + (lvOk && cash ? ' can' : '') + '"' + (lvOk && cash ? '' : ' aria-disabled="true"') + '><img alt="" loading="lazy" src="' + circThumb(m) + '"><span>🔒 ' + circCarName(m) + '</span><em>' + price + ' créditos · ' + why + '</em></button>';
+  }).join('') + '</div>';
   const opt = (key, list) => '<div class="cSeg">' + list.map(([v, t]) => '<button type="button" data-c="' + key + '" data-v="' + v + '" class="' + (String(CIRC[key]) === String(v) ? 'on' : '') + '">' + t + '</button>').join('') + '</div>';
   if (CIRC.tab === 'race') {
     body = '<h3>Circuito</h3><div class="cGrid">' + CIRC_DEF.map(c => {
@@ -14426,7 +14460,8 @@ function circRender() {
       '<div class="cOpts"><div><h3>Voltas</h3>' + opt('laps', [['short', 'Curta'], ['std', 'Padrão'], ['long', 'Longa']]) + '</div>' +
       '<div><h3>Adversários</h3>' + opt('diff', [[0, 'Fácil'], [1, 'Médio'], [2, 'Difícil'], [3, 'Pro']]) + '</div>' +
       '<div><h3>Horário</h3>' + opt('tod', [['day', 'Dia'], ['dusk', 'Fim de tarde'], ['night', 'Noite']]) + '</div>' +
-      '<div><h3>Clima</h3>' + opt('wx', [['sun', 'Sol'], ['rain', 'Chuva']]) + '</div></div>' +
+      '<div><h3>Clima</h3>' + opt('wx', [['sun', 'Sol'], ['rain', 'Chuva']]) + '</div>' +
+      '<div><h3>Fantasma da melhor volta</h3><div class="cSeg"><button type="button" data-c="ghost" data-v="1" class="' + (CIRC.ghost ? 'on' : '') + '">Ligado</button><button type="button" data-c="ghost" data-v="0" class="' + (CIRC.ghost ? '' : 'on') + '">Desligado</button></div></div></div>' +
       '<button type="button" class="cGo" data-c="go">🏁 Largar · ' + CIRCMAP[CIRC.pick].name + ' · ' + circLapsFor(CIRCMAP[CIRC.pick], CIRC.laps) + ' voltas</button>';
   } else if (CIRC.tab === 'champ') {
     if (!ch) {
@@ -14437,12 +14472,18 @@ function circRender() {
     } else {
       const table = Object.entries(ch.table).sort((a, b) => b[1] - a[1]);
       const done = ch.round >= CIRC_DEF.length;
-      body = '<div class="cIntro"><b>Temporada Curvas GP</b> · carro: ' + String($('car').options[ch.car]?.text || '').split('·')[0] + ' · ' + ['Fácil', 'Médio', 'Difícil', 'Pro'][ch.diff] + '</div><ol class="cRounds">' +
+      body = '<div class="cIntro"><b>Temporada Curvas GP</b> · carro: ' + circCarName(ch.car) + ' · ' + ['Fácil', 'Médio', 'Difícil', 'Pro'][ch.diff] + '</div><ol class="cRounds">' +
         CIRC_DEF.map((c, i) => '<li class="' + (i < ch.round ? 'done' : i === ch.round ? 'next' : '') + '"><span>' + (i + 1) + '</span>' + circSvg(c, 'cMini') + '<b>' + c.name + '</b><small>' + (ch.res[i] ? ch.res[i] + 'º lugar' : i === ch.round ? 'próxima etapa' : c.inspired) + '</small></li>').join('') + '</ol>' +
         '<h3>Classificação</h3>' + (table.length ? '' : '<p class="cNote">A tabela aparece depois da 1ª etapa.</p>') + '<table class="cTable"><tbody>' + table.map(([n, p], i) => '<tr class="' + (n === 'Você' ? 'me' : '') + '"><td>' + (i + 1) + '</td><td>' + n + '</td><td>' + p + ' pts</td></tr>').join('') + '</tbody></table>' +
         (done ? '<p class="cChampion">' + (table[0][0] === 'Você' ? '🏆 Você é o campeão da temporada!' : 'Campeão: ' + table[0][0] + '. Você terminou em ' + (table.findIndex(t => t[0] === 'Você') + 1) + 'º.') + '</p><button type="button" class="cGo" data-c="champReset">Nova temporada</button>'
           : '<button type="button" class="cGo" data-c="champGo">🏁 Correr etapa ' + (ch.round + 1) + ' · ' + CIRC_DEF[ch.round].name + '</button><button type="button" class="cGhost" data-c="champReset">Abandonar temporada</button>');
     }
+  } else if (CIRC.tab === 'rank') {
+    body = '<p class="cDesc">Melhor volta de cada circuito entre todos os jogadores com conta. Vale a sua volta mais rápida em qualquer corrida ou etapa.</p>' +
+      '<div class="cSeg cRankPick">' + CIRC_DEF.map(c => '<button type="button" data-c="rkc" data-v="' + c.id + '" class="' + (CIRC.rk === c.id ? 'on' : '') + '">' + c.name.replace(/^(Autódromo|Circuito) /, '') + '</button>').join('') + '</div>' +
+      '<div class="cSeg cRankPick">' + [['all', 'Desde sempre'], ['week', 'Esta semana']].map(([k, t]) => '<button type="button" data-c="rkp" data-v="' + k + '" class="' + (CIRC.rkp === k ? 'on' : '') + '">' + t + '</button>').join('') + '</div>' +
+      '<ol class="cRank"><li>Carregando…</li></ol>' + (typeof ACC !== 'undefined' && ACC.user ? '' : '<p class="cNote">Entre com uma conta (na tela inicial) para sua volta aparecer aqui.</p>');
+    setTimeout(circRankLoad, 0);
   } else {
     body = '<table class="cTable cRecs"><thead><tr><th>Circuito</th><th>Melhor volta</th><th>Melhor corrida</th><th>Vitórias</th></tr></thead><tbody>' + CIRC_DEF.map(c => { const r = recs[c.id] || {}; return '<tr><td>' + c.name + '<small>' + c.inspired + '</small></td><td>' + circFmt(r.lap) + '</td><td>' + circFmt(r.race) + '</td><td>' + (r.win || 0) + '</td></tr>' }).join('') + '</tbody></table>' +
       '<p class="cNote">Títulos de campeão: ' + (d.titles || 0) + '</p>';
@@ -14456,7 +14497,11 @@ function circClick(e) {
   if (k === 'tab') CIRC.tab = v;
   else if (k === 'pick') CIRC.pick = v;
   else if (k === 'car') CIRC.car = +v;
+  else if (k === 'buy') { circBuy(+v); return }
   else if (['laps', 'tod', 'wx'].includes(k)) CIRC[k] = v;
+  else if (k === 'rkc') CIRC.rk = v;
+  else if (k === 'rkp') CIRC.rkp = v;
+  else if (k === 'ghost') { CIRC.ghost = v === '1'; try { localStorage.setItem('pista-circ-ghost-on', v) } catch (e) { } }
   else if (k === 'diff') CIRC.diff = +v;
   else if (k === 'go') { circStart({ type: 'race', id: CIRC.pick, car: CIRC.car, laps: circLapsFor(CIRCMAP[CIRC.pick], CIRC.laps), diff: CIRC.diff, tod: CIRC.tod, wx: CIRC.wx }); return }
   else if (k === 'champNew') { const d = circStore(); d.champ = { round: 0, car: CIRC.car, diff: CIRC.diff, table: {}, res: [] }; circSave(d) }
@@ -14571,7 +14616,18 @@ setInterval(() => {
 (function circHookFinish() {
   try {
     const orig = finishRunNow;
-    finishRunNow = function () { const r = orig.apply(this, arguments); if (CIRC.pending) { CIRC.pending = false; setTimeout(circShowResult, 250) } return r };
+    finishRunNow = function () {
+      const r = orig.apply(this, arguments);
+      if (CIRC.pending) {
+        CIRC.pending = false;
+        setTimeout(() => {
+          // a última volta já foi contada: guarda o recorde local e manda a melhor volta para o ranking online
+          try { const best = GT.raceBest; if (best && route.circuit) { const d = circStore(); d.rec = d.rec || {}; const rc = d.rec[route.circuit] = d.rec[route.circuit] || {}; if (!rc.lap || best < rc.lap) rc.lap = +best.toFixed(2); circSave(d); circRankSubmit(route.circuit, best) } } catch (e) { }
+          circShowResult();
+        }, 250);
+      }
+      return r;
+    };
   } catch (e) { }
 })();
 
@@ -14584,6 +14640,7 @@ function circGravel() {
 // ---------- Painel dos circuitos: tempos de volta no lugar de pontos e bônus ----------
 var CHUD = { best: null, last: null, run: null };
 function circHud() {
+  try { circGhostTick() } catch (e) { }
   const on = !!route.circuit && mode === 'race';
   document.body.classList.toggle('circRace', on);
   if (!on) return;
@@ -14613,6 +14670,99 @@ function circCrowd() {
     CIRC_CROWD = ctx.createPattern(cv, 'repeat');
   } catch (e) { CIRC_CROWD = false }
   return CIRC_CROWD;
+}
+
+function circCarName(m) {
+  try { const sel = $('car'); const names = sel.dataset.names ? JSON.parse(sel.dataset.names) : null; const t = names ? names[m] : sel.options[m].text; return String(t || cars[m].name).replace(/\s*🔒.*$/, '').split('·')[0].trim() } catch (e) { return cars[m]?.name || '' }
+}
+function circBuy(m) {
+  if (carOwned(m)) { CIRC.car = m; circRender(); return }
+  const [lv, price] = unlockReq(m), name = circCarName(m);
+  if (pilotLevel() < lv) { circToast('O ' + name + ' libera no nível ' + lv + ' de piloto. Você está no nível ' + pilotLevel() + '.'); return }
+  if (career.credits < price) { circToast('Faltam ' + (price - career.credits) + ' créditos para o ' + name + '. Corra nos circuitos para ganhar mais.'); return }
+  // confirmação dentro da própria tela (sem caixas do navegador)
+  const box = document.getElementById('circScreen');
+  const d = document.createElement('div'); d.className = 'cConfirm';
+  d.innerHTML = '<div><b>Comprar o ' + name + '?</b><p>' + price + ' créditos. Você fica com ' + (career.credits - price) + '.</p><button type="button" class="cGo" data-y="1">Comprar</button><button type="button" class="cGhost" data-y="0">Agora não</button></div>';
+  box.append(d);
+  d.onclick = e => {
+    const y = e.target.closest('[data-y]'); if (!y) return; d.remove();
+    if (y.dataset.y !== '1') return;
+    career.credits -= price; career.cars.push(m);
+    if (Array.isArray(career.lostCars)) career.lostCars = career.lostCars.filter(x => x !== m);
+    try { saveCareer() } catch (er) { } try { checkAchievements() } catch (er) { } try { refreshGarageLocks() } catch (er) { } try { showCareer() } catch (er) { }
+    CIRC.car = m; circRender(); circToast('🎉 ' + name + ' é seu! Já está selecionado.');
+  };
+}
+function circToast(t) {
+  const box = document.getElementById('circScreen'); if (!box) return;
+  let el = box.querySelector('.cToast'); if (!el) { el = document.createElement('div'); el.className = 'cToast'; box.append(el) }
+  el.textContent = t; el.classList.add('on'); clearTimeout(CIRC.toastT); CIRC.toastT = setTimeout(() => el.classList.remove('on'), 2800);
+}
+try { CIRC.ghost = localStorage.getItem('pista-circ-ghost-on') !== '0' } catch (e) { }
+// quem tinha o Grid salvo como último modo volta para o modo Livre
+try { const L = JSON.parse(localStorage.getItem('pista-studio-last-v1') || 'null'); if (L && L.mode === 'grid') { L.mode = 'free'; localStorage.setItem('pista-studio-last-v1', JSON.stringify(L)) } } catch (e) { }
+setInterval(() => { try { const gm = $('gameMode'); if (gm.selectedIndex < 0 && mode === 'menu') { gm.value = 'free'; gm.onchange() } } catch (e) { } }, 1000);
+
+// ---------- Ranking online: melhor volta de cada circuito ----------
+function circRankKey(id, period) { const i = circRouteIdx(id); return (period === 'week' ? weekTag() + '_' : '') + 'r' + i + 'lap' }
+async function circRankLoad() {
+  const box = document.querySelector('#circScreen .cRank'); if (!box) return;
+  try {
+    if (typeof ACC === 'undefined') throw 0;
+    if (!ACC.ready) { const ok = await accInit(); if (!ok) { box.innerHTML = '<li>O ranking online funciona no site do jogo.</li>'; return } }
+    const { F } = ACC, k = circRankKey(CIRC.rk, CIRC.rkp);
+    const qs = await F.getDocs(F.query(F.collection(ACC.db, 'scores'), F.where('route', '==', k), F.limit(300)));
+    const rows = qs.docs.map(x => x.data()).filter(r => typeof r.time === 'number').sort((a, b) => a.time - b.time).slice(0, 25);
+    if (document.querySelector('#circScreen .cRank') !== box) return;
+    box.innerHTML = rows.length ? rows.map((r, i) => '<li class="' + (ACC.user && r.uid === ACC.user.uid ? 'me' : '') + '"><b>' + (i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1) + '</b><span>' + escH(r.avatar || '🏎️') + ' ' + escH(r.nick) + (r.city ? ' <small>· ' + escH(r.city) + '</small>' : '') + '<small class="car">' + escH(r.car || '') + '</small></span><em>' + circFmt(r.time) + '</em></li>').join('')
+      : '<li>' + (CIRC.rkp === 'week' ? 'Ninguém marcou volta aqui nesta semana. O 1º lugar está livre!' : 'Ninguém marcou volta aqui ainda. Seja o primeiro!') + '</li>';
+  } catch (e) { box.innerHTML = '<li>Não foi possível carregar o ranking agora.</li>' }
+}
+async function circRankSubmit(id, lap) {
+  try {
+    if (typeof ACC === 'undefined' || !ACC.user || !ACC.profile || !(lap > 8)) return;
+    const all = await accScoreKey(circRankKey(id, 'all'), lap, '🏆 Sua volta entrou no ranking online do circuito!');
+    await accScoreKey(circRankKey(id, 'week'), lap, all ? '' : '📅 Sua melhor volta da semana neste circuito!');
+  } catch (e) { }
+}
+// nos circuitos o ranking usa a melhor volta (o tempo total depende de quantas voltas a pessoa escolheu)
+try { const _accScore = accScore; accScore = function () { if (route && route.circuit) return Promise.resolve(); return _accScore.apply(this, arguments) } } catch (e) { }
+
+// ---------- Fantasma da melhor volta nos circuitos ----------
+var CGH = { rec: null, run: null, data: null, key: '' };
+function circGhostStore() { try { return JSON.parse(localStorage.getItem('pista-circ-ghost-v1')) || {} } catch (e) { return {} } }
+function circGhostTick() {
+  if (!route.circuit || mode !== 'race' || !GT.run) return;
+  const c = CIRCMAP[route.circuit], L = c.length;
+  if (CGH.run !== GT.run) { CGH.run = GT.run; CGH.rec = { lap: GT.run.lap, start: GT.run.start, path: [] }; const st = circGhostStore(); CGH.data = st[route.circuit] || null; CGH.key = route.circuit }
+  const R = GT.run;
+  if (R.lap !== CGH.rec.lap) {
+    // volta completa: se foi a melhor já feita neste circuito, vira o novo fantasma
+    const lapT = R.start - CGH.rec.start;
+    if (CGH.rec.path.length > 20 && lapT > 8 && (!CGH.data || lapT < CGH.data.t)) {
+      CGH.data = { t: +lapT.toFixed(2), model, path: CGH.rec.path };
+      const st = circGhostStore(); st[route.circuit] = CGH.data; try { localStorage.setItem('pista-circ-ghost-v1', JSON.stringify(st)) } catch (e) { }
+    }
+    CGH.rec = { lap: R.lap, start: R.start, path: [] };
+  }
+  const t = elapsed - CGH.rec.start, P = CGH.rec.path, last = P[P.length - 1];
+  if (!last || t - last[0] >= .1) P.push([+t.toFixed(2), +(z - R.lap * L).toFixed(1), +x.toFixed(2)]);
+}
+function circGhostDraw(project, origin) {
+  if (!CIRC.ghost || !CGH.data || !GT.run || mode !== 'race' && mode !== 'pause') return;
+  const c = CIRCMAP[route.circuit], L = c.length, P = CGH.data.path, t = elapsed - GT.run.start;
+  if (!P || P.length < 2 || t > P[P.length - 1][0]) return;
+  let lo = 0, hi = P.length - 1; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (P[mid][0] <= t) lo = mid; else hi = mid }
+  const a = P[lo], b = P[hi], f = Math.max(0, Math.min(1, (t - a[0]) / Math.max(.001, b[0] - a[0])));
+  const s = GT.run.lap * L + a[1] + (b[1] - a[1]) * f, lx = a[2] + (b[2] - a[2]) * f;
+  if (s <= origin + 3 || s - origin > 260) return;
+  const im = images['car' + CGH.data.model]; if (!ready(im)) return;
+  const [px, py, k] = project(s, lx);
+  const width = k * 1.78, height = width * im.naturalHeight / im.naturalWidth * .82;
+  ctx.save(); ctx.globalAlpha = .5; if (!liteGraphics()) ctx.filter = 'grayscale(1) brightness(1.5) sepia(1) hue-rotate(160deg) saturate(2.5)';
+  ctx.drawImage(im, px - width / 2, py - height, width, height); ctx.restore();
+  if (k > 3) { ctx.save(); ctx.globalAlpha = .85; ctx.font = '800 ' + Math.max(10, Math.min(16, k * .22)) + 'px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#7fe7ff'; ctx.fillText('👻 FANTASMA', px, py - height - 6); ctx.restore() }
 }
 
 </script>
