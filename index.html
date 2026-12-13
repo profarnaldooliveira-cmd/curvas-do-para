@@ -21,6 +21,7 @@
   <meta property="og:image" content="https://profarnaldooliveira-cmd.github.io/curvas-do-para/og.jpg">
   <meta property="og:url" content="https://profarnaldooliveira-cmd.github.io/curvas-do-para/">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="claude:search" content="Jogo de corrida de carro no navegador com estradas e ruas do Pará, em visão traseira pseudo-3D. O jogador escolhe um carro na garagem, ajusta peças e disputa contrarrelógio, rachas, fugas da polícia e arrancadas. Visual com fotos reais dos carros, trânsito, chuva e noite; lembra Top Gear e Out Run.">
   <style>
     * {
       box-sizing: border-box
@@ -1417,6 +1418,7 @@
           <option value="career">Carreira</option>
           <option value="free">Corrida livre</option>
           <option value="rivals">Duelo · rivais na pista</option>
+          <option value="grid">Grid · 10 carros, corrida de autódromo</option>
           <option value="street">Racha de rua · noite, trânsito e nitro</option>
           <option value="champ">Campeonato · 4 provas</option>
           <option value="daily">Desafio diário</option>
@@ -2009,7 +2011,8 @@
       return ' · +' + gained + ' XP' + (after > before ? ' · Subiu para o nível ' + after + '!' : '') + (fresh.length ? ' · Disponível na garagem: ' + fresh.join(', ') : '') + (freshRoutes.length ? ' · Nova pista liberada: ' + freshRoutes.join(', ') : '');
     }
     const careerMode = () => $('gameMode').value === 'career';
-    const duelMode = () => ['rivals', 'champ', 'street'].includes($('gameMode').value);
+    const duelMode = () => ['rivals', 'champ', 'street', 'grid'].includes($('gameMode').value);
+    const gridMode = () => $('gameMode').value === 'grid';
     const champMode = () => $('gameMode').value === 'champ';
     const dailyMode = () => $('gameMode').value === 'daily';
     const dailyPool = [0, 1, 2, 5, 6, 7, 8, 11, 12, 13], dailyKey = 'pista-studio-daily-v1';
@@ -2288,6 +2291,7 @@
         s: grid[n][0], lane: grid[n][1], aim: grid[n][1], direction: 1, speed: 0, target: (roster[ri].target + champBoost()) * diff().rival,
         style: roster[ri].style || styles[(n + route.kind) % 3], driver: roster[ri].driver, lines: roster[ri].lines, nitro: 1, boost: 0, mistake: 0, talkAt: -99 }));
       if (bossActive) rivals = [bossRival(wLane)];
+      if (gridMode()) { try { rivals = gridField(wLane, roster) } catch (e) { } }
       try { for (let k = 0; k < 3; k++) noGhost(0, true) } catch (e) { }
       try { const r0 = rivalMemory() || rivals[Math.floor(Math.random() * rivals.length)]; rivalSay(r0, 'start', true) } catch (e) { }
       position = rivals.length + 1; startCountdown = 3; drafting = false; lastPosition = position;
@@ -2318,7 +2322,7 @@
         rival.lane = clamp(rival.lane + clamp(rival.aim - rival.lane, -2.2 * dt, 2.2 * dt), -localW, localW);
         // ritmo: aproxima a disputa (quem está muito atrás acelera um pouco, quem está muito à frente alivia)
         const rubber = clamp(-gap / 120, -.08, .12);
-        let target = rival.target * (1 + rubber) / (1 + corner * (route.kind === 0 ? 13 : 9)) + Math.sin(elapsed * .43 + rival.target) * 1.2;
+        let target = rival.target * (1 + rubber) / (1 + corner * (route.kind === 0 ? 13 : 9) * (rival.cornerK || 1)) + Math.sin(elapsed * .43 + rival.target) * 1.2;
         if (rival.style === 'arriscado') target *= 1.035;
         // nitro na reta quando está atrás
         if (rival.nitro >= 1 && gap < -8 && corner < .004 && rival.speed > 15) { rival.boost = 2.6; rival.nitro = 0 }
@@ -2935,6 +2939,7 @@
       const goals = event.goals.map((n, i) => medals[i + 1] + ' ' + (event.type === 'time' ? '≤ ' + fmt(n).slice(0, -3) : '≥ ' + n + '%')).join(' · ');
       $('eventGoals').textContent = goals + (event.type === 'clean' ? ' da distância dentro do limite e na pista' : '') + (cityRoute() ? ' · Ouro exige respeitar o semáforo.' : '');
       if (duelMode()) { $('eventTitle').textContent = 'Duelo · ' + route.name; $('eventGoals').textContent = (cityRoute() ? 'Percurso urbano' : 'Duas voltas') + ' · dois rivais · pista fechada'; }
+      if (gridMode()) { const lp = route.laps ?? 2; $('eventTitle').textContent = 'Grid · ' + route.name; $('eventGoals').textContent = (lp > 1 ? lp + ' voltas' : 'Percurso de ida') + ' · 9 adversários · você larga em 7º · pista fechada'; }
       if (streetMode()) { const lp = Math.round(raceDistance() / length); $('eventTitle').textContent = 'Racha de rua · ' + route.name; $('eventGoals').textContent = (lp > 1 ? lp + ' voltas · ' : 'Percurso de ida · ') + (lp * length / 1000).toFixed(1).replace('.', ',') + ' km · 3 rivais · noite com trânsito e blitz. Nitro (Espaço) em qualquer carro: recarrega passando raspando no trânsito e no vácuo dos rivais. Prêmio: ' + Math.round(350 * Math.max(1, streetKm() / 3)) + ' créditos para o 1º.' }
       if ($('streetLenBox')) $('streetLenBox').hidden = !streetMode();
       try { bossPanel() } catch (e) { }
@@ -5938,7 +5943,8 @@
       const ambFix = type.sprite === 'samu' || type.sprite === 'bvan' || !!type.photoBig || type.sprite === 'poloRear' || type.sprite === 'policePickup' || /^car\d+$/.test(type.sprite), [shX, shY, shK] = ambFix ? project(Math.max(face, rear + .9), lane) : [sx, sy, sk];
       roadsideShadow(shX, shY, shK, type.width * .69, .23 + type.half * .04);
       if (sk > 1) {
-        if (!night && !raining) {
+        if (!night && !raining && sunShadowOk(item, type)) { try { sunShadow(project, Math.max(origin + 2.4, rear), front, lane, (type.width || 1.8) * .5, type.height || 1.5, .9) } catch (e) { } }
+        else if (!night && !raining) {
           const sunLong = dayPhase === 'dusk' ? 1.8 : dayPhase === 'morning' ? 1.4 : 1;
           ctx.beginPath(); ctx.ellipse(shX + (ambFix ? 0 : sk * type.width * .34 * sunLong), shY + shK * .02, shK * type.width * (ambFix ? .62 : .74 * (.6 + .4 * sunLong)), shK * (.2 + type.half * .035), 0, 0, Math.PI * 2);
           ctx.fillStyle = 'rgba(12,18,16,.22)'; ctx.fill();
@@ -8344,9 +8350,8 @@
         shadow(bodyX,bodyY,bodyScale*width*.67,bodyScale*.38,raining?.43:.52);
         shadow(px,py0-scale*.075,scale*width*.56,scale*.19,.60);
         if (camMode < 2 && !night && !raining) {
-          const sunLong = dayPhase === 'dusk' ? 1.8 : dayPhase === 'morning' ? 1.4 : 1;
-          const [sx,sy,sk] = project(axle+.6, x+yaw*1.05+width*.34*sunLong);
-          shadow(sx,sy,sk*width*.74*(.6+.4*sunLong),sk*.33,dayPhase === 'dusk' ? .30 : .36);
+          try { sunShadow(project, axle + .55, axle + (car.length || 4.1), x + yaw * 1.05, width * .5 * .98, (garageBodies[model]?.[2] || 1.45), 1) }
+          catch (e) { const sunLong = dayPhase === 'dusk' ? 1.8 : dayPhase === 'morning' ? 1.4 : 1; const [sx,sy,sk] = project(axle+.6, x+yaw*1.05+width*.34*sunLong); shadow(sx,sy,sk*width*.74*(.6+.4*sunLong),sk*.33,dayPhase === 'dusk' ? .30 : .36) }
         }
         shadow(px,py0-scale*.03,scale*width*.47,scale*.07,raining?.62:.78);
         const sprite = images['car' + model];
@@ -8551,7 +8556,7 @@
     document.addEventListener('visibilitychange', () => { if (!document.hidden && sound && !muted) sound.ac.resume().catch(() => { }) });
     function duelAward() {
       if (bossActive) return bossAward();
-      const payout = [0, 350, 200, 100, 0].map(p => Math.round(p * (streetMode() ? Math.max(1, streetKm() / 3) : 1)));
+      const payout = (gridMode() ? [0, 500, 360, 260, 180, 120, 80, 50, 30, 15, 0] : [0, 350, 200, 100, 0]).map(p => Math.round(p * (streetMode() ? Math.max(1, streetKm() / 3) : 1)));
       if (position === 1 && diffLevel() >= 2) career.stats.hardDuel = Math.max(career.stats.hardDuel || 0, diffLevel());
       const previous = career.duelPrize || 0, earned = Math.max(0, Math.round(payout[position] * diff().reward) - previous);
       if (earned) { career.duelPrize = Math.round(payout[position] * diff().reward); career.credits += earned; saveCareer() }
@@ -9217,7 +9222,7 @@
     }
     // ---------- Continuar de onde parou ----------
     const lastKey = 'pista-studio-last-v1';
-    const modeNames = { career: 'Carreira', free: 'Livre', rivals: 'Rivais', champ: 'Campeonato', daily: 'Desafio diário', chase: 'Fuga', delivery: 'Entrega' };
+    const modeNames = { career: 'Carreira', free: 'Livre', rivals: 'Rivais', grid: 'Grid', champ: 'Campeonato', daily: 'Desafio diário', chase: 'Fuga', delivery: 'Entrega' };
     function loadLast() { try { return JSON.parse(localStorage.getItem(lastKey) || 'null') } catch (e) { return null } }
     function refreshContinue() {
       const btn = $('continueRun'); if (!btn) return;
@@ -9301,6 +9306,7 @@
     };
     let routeBeforeDelivery = null;
     let carBeforeDaily = null, envBeforeDaily = null;
+    const gridPick = () => { if (!gridMode()) return; const ri = $('route').selectedIndex, pk = [8, 12].find(i => routeOwned(i)) ?? (routes[ri].width >= 4.6 && routeOwned(ri) ? ri : [15, 14, 1].find(i => routeOwned(i))); if (pk !== undefined && pk !== ri) $('route').selectedIndex = pk };
     $('gameMode').onchange = () => {
       if (chaseMode() && !chaseRoutes.includes($('route').selectedIndex)) { $('route').selectedIndex = 1; $('route').onchange() }
       if (streetMode()) { if (!streetRoutes.includes($('route').selectedIndex)) { $('route').selectedIndex = 5; $('route').onchange() } if ($('timeOfDay').value !== 'night') { $('timeOfDay').value = 'night'; readEnvironment() } }
@@ -9325,10 +9331,11 @@
         }
       } else if (routeBeforeDelivery !== null) {
         $('route').selectedIndex = routeBeforeDelivery;
-        routeBeforeDelivery = null;
+        routeBeforeDelivery = null; gridPick();
         $('route').onchange();
         return;
       }
+      if (gridMode()) { const before = $('route').selectedIndex; gridPick(); if ($('route').selectedIndex !== before) { $('route').onchange(); return } }
       z = 0; selectRoute(); x = startingLane(); showCareer(); try { refreshGarageLocks() } catch (e) { }
     };
     if ($('transmissionMode')) $('transmissionMode').onchange = () => updateSignals();
@@ -13398,6 +13405,298 @@
     requestAnimationFrame(frame);
 
   </script>
+<style id="gtCss">
+#gtCluster, #gtDelta, #gtBoard { display: none }
+body.gtOn #gtCluster, body.gtOn #gtDelta { display: block }
+body.gtBoardOn #gtBoard { display: block }
+body.gtOn #stats > div:has(#speed), body.gtOn #stats > div:has(#march), body.gtOn #stats > #rpmBox { display: none !important }
+body.gtBoardOn #racePos { display: none !important }
+#gtCluster { position: fixed; z-index: 4; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom, 0px) + 52px); width: min(330px, 46vw); pointer-events: none;
+  padding: 8px 14px 9px; border-radius: 14px 14px 18px 18px; background: linear-gradient(#0b1114cc, #05080add); border: 1px solid #ffffff1f; box-shadow: 0 8px 24px #0007; color: #fff; font-variant-numeric: tabular-nums }
+#gtCluster .gtRpm { display: flex; gap: 2px; height: 9px; transform: skewX(-18deg) }
+#gtCluster .gtRpm i { flex: 1; background: #ffffff1c; border-radius: 1px }
+#gtCluster .gtRpm i.on { background: #e9f3f7 }
+#gtCluster .gtRpm i.red { background: #ff3b2f33 }
+#gtCluster .gtRpm i.red.on { background: #ff3b2f }
+#gtCluster.shift .gtRpm i.on { background: #ff3b2f }
+#gtCluster .gtMain { display: flex; justify-content: center; align-items: flex-end; gap: 14px; margin-top: 4px; line-height: 1 }
+#gtCluster .gtSpd { text-align: right }
+#gtCluster .gtSpd b { font: italic 800 clamp(30px, 4.4vw, 44px)/1 system-ui, -apple-system, Segoe UI, sans-serif; letter-spacing: -1px }
+#gtCluster .gtGear { border-left: 2px solid #ffffff55; padding-left: 14px; text-align: left }
+#gtCluster .gtGear b { font: italic 800 clamp(30px, 4.4vw, 44px)/1 system-ui, -apple-system, Segoe UI, sans-serif; color: #d6ff60 }
+#gtCluster small { display: block; font-size: 10px; color: #c5d0d4; letter-spacing: .5px; margin-top: 2px }
+#gtCluster .gtLamps { position: absolute; right: -64px; bottom: 6px; display: grid; grid-template-columns: auto auto; gap: 4px; align-items: center }
+#gtCluster .gtLamps span:not(.gtTyre) { font: 800 9px/1 system-ui, sans-serif; padding: 4px 5px; border-radius: 9px; border: 1.5px solid #ffffff40; color: #ffffff60; background: #0009 }
+#gtCluster .gtLamps span.on { color: #1a1200; background: #ffc23d; border-color: #ffc23d }
+#gtCluster .gtTyre { grid-column: 1 / 3; justify-self: center; display: grid; grid-template-columns: 7px 7px; column-gap: 12px; row-gap: 9px; padding: 4px 7px; border-radius: 7px; background: #0009; border: 1px solid #ffffff2a }
+#gtCluster .gtTyre i { width: 7px; height: 11px; border-radius: 2px; background: #7ee06d }
+#gtDelta { position: fixed; z-index: 4; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top, 0px) + 10px); text-align: center; pointer-events: none; text-shadow: 0 2px 6px #000c }
+#gtDelta b { display: inline-block; min-width: 92px; padding: 3px 12px; border-radius: 8px; font: italic 800 22px/1.15 system-ui, -apple-system, sans-serif; font-variant-numeric: tabular-nums; color: #fff; background: #0b111499; border: 1px solid #ffffff26 }
+#gtDelta.fast b { background: #138a3ecc; border-color: #5df08a }
+#gtDelta.slow b { background: #b8261ccc; border-color: #ff7a6b }
+#gtDelta small { display: table; margin: 3px auto 0; padding: 1px 8px; border-radius: 6px; background: #0b111499; font-size: 11px; color: #e8eef0; font-variant-numeric: tabular-nums }
+#gtBoard { position: fixed; z-index: 4; left: calc(env(safe-area-inset-left, 0px) + 12px); top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 92px); width: 212px; pointer-events: none; color: #fff; font: 13px/1.2 system-ui, -apple-system, sans-serif }
+#gtBoard .gtPosHead { display: flex; align-items: baseline; gap: 6px; margin-bottom: 6px; text-shadow: 0 2px 6px #000c }
+#gtBoard .gtPosHead b { font: italic 900 38px/1 system-ui, sans-serif; background: #05080ad9; border: 1px solid #ffffff33; padding: 2px 10px; border-radius: 6px }
+#gtBoard .gtPosHead span { font: italic 800 22px/1 system-ui, sans-serif }
+#gtBoard .gtPosHead small { font-size: 10px; letter-spacing: 1px; color: #d7e0e3; align-self: flex-start }
+#gtBoard ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px }
+#gtBoard li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; background: #05080abf; border-radius: 4px; overflow: hidden }
+#gtBoard li.jump { margin-top: 6px }
+#gtBoard li em { font-style: normal; font-weight: 800; text-align: center; background: #ffffff1f; padding: 5px 0 }
+#gtBoard li span { padding: 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600 }
+#gtBoard li span small { font-weight: 400; color: #aab7bc; margin-left: 5px; font-size: 11px }
+#gtBoard li b { padding: 0 8px; font-variant-numeric: tabular-nums; font-weight: 700; color: #dfe7ea; font-size: 12px }
+#gtBoard li.me { background: #e9f1f3; color: #0b1114 }
+#gtBoard li.me em { background: #d6ff60; color: #0b1114 }
+@media (max-width: 640px), (max-height: 460px) {
+  #gtCluster { width: 172px; padding: 6px 9px 7px; bottom: calc(env(safe-area-inset-bottom, 0px) + 112px) }
+  #gtCluster .gtRpm { height: 6px; gap: 1px }
+  #gtCluster .gtSpd b, #gtCluster .gtGear b { font-size: 26px }
+  #gtCluster .gtMain { gap: 9px }
+  #gtCluster .gtGear { padding-left: 9px }
+  #gtCluster .gtLamps { right: -46px; bottom: 3px; gap: 3px }
+  #gtCluster .gtLamps span:not(.gtTyre) { font-size: 8px; padding: 3px 4px }
+  #gtCluster .gtTyre { column-gap: 8px; row-gap: 6px; grid-template-columns: 5px 5px; padding: 3px 5px }
+  #gtCluster .gtTyre i { width: 5px; height: 8px }
+  #gtDelta b { font-size: 17px; min-width: 70px; padding: 2px 8px }
+  #gtDelta small { font-size: 10px }
+  #gtBoard { width: 150px; font-size: 11px }
+  #gtBoard .gtPosHead b { font-size: 26px; padding: 1px 7px }
+  #gtBoard .gtPosHead span { font-size: 16px }
+  #gtBoard li em { padding: 4px 0 }
+  #gtBoard li span { padding: 0 5px }
+  #gtBoard li b { padding: 0 5px; font-size: 11px }
+}
+@media (max-width: 640px) {
+  #gtBoard { bottom: calc(env(safe-area-inset-bottom, 0px) + 262px) }
+  #gtDelta { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 180px) }
+}
+@media (max-height: 460px) and (min-width: 641px) {
+  #gtCluster { left: auto; transform: none; right: calc(env(safe-area-inset-right, 0px) + 62px); bottom: calc(env(safe-area-inset-bottom, 0px) + 92px) }
+  #gtBoard { bottom: auto; top: calc(env(safe-area-inset-top, 0px) + 172px) }
+}
+@media (min-width: 641px) and (max-height: 700px) and (min-height: 461px) {
+  #gtBoard li span small { display: none }
+}
+
+</style>
+<script>
+// ===================== Painel estilo GT · Grid de 10 carros · Sombra pelo sol =====================
+var GT = { on: true, key: '', run: null, best: {}, last: 0, tires: [.32, .32, .32, .32], absT: 0, tcT: 0, pv: 0, boardAt: 0, el: null };
+try { GT.on = localStorage.getItem('pista-gt-hud') !== '0' } catch (e) { }
+try { GT.best = JSON.parse(localStorage.getItem('pista-gt-best-v1')) || {} } catch (e) { GT.best = {} }
+
+// ---------- Sombra projetada pelo sol ----------
+// O sol fica à esquerda e um pouco atrás da câmera (é o lado que a pintura do carro já recebe mais luz),
+// então a sombra cai para a direita e um pouco à frente. De manhã e no fim de tarde ela fica bem mais longa.
+function sunVec() {
+  const k = dayPhase === 'dusk' ? 1.45 : dayPhase === 'morning' ? 1.25 : 1.0;
+  return [k * .32, k];
+}
+function sunShadowOk(item, type) {
+  return !!type && !type.motorcycle && type.sprite !== 'touring' && (type.height || 1.5) < 3.3 && (type.width || 1.8) < 2.7;
+}
+function gtHull(p) {
+  p = p.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], up = [];
+  for (const q of p) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q) }
+  for (let i = p.length - 1; i >= 0; i--) { const q = p[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q) }
+  return lo.slice(0, -1).concat(up.slice(0, -1));
+}
+function sunShadow(project, s0, s1, lc, hw, H, strength) {
+  if (!(s1 - s0 > .3)) return;
+  const [ds, dl] = sunVec(), L = s1 - s0, hh = H * .9;
+  const pts = [[s0, lc - hw], [s0, lc + hw], [s1, lc - hw], [s1, lc + hw]];
+  // teto: um pouco mais estreito e mais curto que a base, deslocado pelo sol
+  const r0 = s0 + L * .22, r1 = s1 - L * .28, rw = hw * .8;
+  for (const [ss, ll] of [[r0, lc - rw], [r0, lc + rw], [r1, lc - rw], [r1, lc + rw]]) pts.push([ss + hh * ds, ll + hh * dl]);
+  const hull = gtHull(pts).map(([ss, ll]) => project(ss, ll));
+  if (hull.length < 3 || hull.some(q => !isFinite(q[0]) || !isFinite(q[1]))) return;
+  let cx = 0, cy = 0; for (const q of hull) { cx += q[0]; cy += q[1] } cx /= hull.length; cy /= hull.length;
+  const a = (dayPhase === 'dusk' ? .4 : dayPhase === 'morning' ? .45 : .52) * strength;
+  ctx.save();
+  // três passadas: borda suave (penumbra) sem usar filtro de desfoque, que pesa e não existe no Safari
+  for (const [sc, al] of [[1.06, a * .32], [1, a * .45], [.88, a * .5]]) {
+    ctx.beginPath();
+    hull.forEach((q, i) => { const X = cx + (q[0] - cx) * sc, Y = cy + (q[1] - cy) * sc; i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y) });
+    ctx.closePath(); ctx.fillStyle = 'rgba(10,14,12,' + al.toFixed(3) + ')'; ctx.fill();
+  }
+  ctx.restore();
+}
+
+// ---------- Corrida de grid: 9 adversários ----------
+function gridField(wLane, roster) {
+  const extra = [
+    { name: 'Rival · Patrick · Creta N Line', driver: 'Patrick', style: 'agressivo', sprite: 'car16',
+      lines: { start: 'Creta N Line no grid. Segura essa!', passMe: 'Passei! Olha o retrovisor!', passed: 'Ainda tem muita volta…', close: 'Tá colado, hein?' } },
+    { name: 'Rival · Fabian · Etios', driver: 'Fabian', style: 'constante', sprite: 'car21',
+      lines: { start: 'Etios é economia, mas hoje é corrida!', passMe: 'Com licença!', passed: 'Vai, vai, eu chego lá.', close: 'Calma que eu tô do lado!' } },
+    { name: 'Rival · Sandro · T-Cross', driver: 'Sandro', style: 'constante', sprite: 'car27',
+      lines: { start: 'O T-Cross tá pronto pro grid!', passMe: 'Turbo entrou, até mais!', passed: 'Boa! Mas a corrida é longa.', close: 'Respeita o SUV!' } },
+    { name: 'Rival · Duda · Lancer Evolution', driver: 'Duda', style: 'arriscado', sprite: 'car26',
+      lines: { start: 'Tração integral e sem medo!', passMe: 'Evo passando!', passed: 'Errei a freada, mas eu volto.', close: 'Vou por dentro!', mistake: 'Opa! Passei do ponto!' } }
+  ];
+  const all = roster.concat(extra);
+  const pace = { car26: 1.05, car7: 1.04, car12: 1.03, car16: 1.01, car22: 1, car27: .985, car4: .98, car5: .97, car21: .965 };
+  // o ritmo do grid acompanha o carro que você escolheu: os mais rápidos chegam a ~95% da sua velocidade máxima
+  // nas retas (no Médio) e perdem mais nas curvas; quem fica para trás ganha um empurrão (já existente nos duelos)
+  const top = (cars[model] && cars[model].max) || 46, base = top * (route.kind === 0 ? .88 : cityRoute() ? .9 : .93);
+  const order = all.slice().sort((a, b) => (pace[b.sprite] || 1) - (pace[a.sprite] || 1));
+  // você larga em 7º: seis carros à frente (filas de dois) e três atrás
+  const slots = [[19, -1], [19, 1], [13, -1], [13, 1], [7, -1], [7, 1], [-7, -1], [-7, 1], [-13, 0]];
+  return order.slice(0, 9).map((r, n) => {
+    const m = +r.sprite.slice(3), gb = (typeof garageBodies !== 'undefined' && garageBodies[m]) || [4.2, 1.8, 1.47];
+    const lane = slots[n][1] * wLane;
+    return { name: r.name, type: { ...vehicleTypes[5], sprite: r.sprite, width: Math.min(1.84, gb[1] || 1.8), height: gb[2] || 1.47 },
+      s: slots[n][0], lane, aim: lane, direction: 1, speed: 0, target: base * (pace[r.sprite] || 1) * diff().rival,
+      style: r.style || 'constante', driver: r.driver, lines: r.lines, nitro: 1, boost: 0, mistake: 0, talkAt: -99, cornerK: .55 };
+  });
+}
+
+// ---------- Painel ----------
+function gtBuild() {
+  if (GT.el) return GT.el;
+  const hud = document.body; if (!hud) return null;
+  const segs = Array.from({ length: 26 }, (_, i) => '<i' + (i >= 21 ? ' class="red"' : '') + '></i>').join('');
+  const c = document.createElement('div'); c.id = 'gtCluster'; c.setAttribute('aria-hidden', 'true');
+  c.innerHTML = '<div class="gtRpm">' + segs + '</div>' +
+    '<div class="gtMain"><div class="gtSpd"><b>0</b><small>km/h</small></div><div class="gtGear"><b>N</b><small>marcha</small></div></div>' +
+    '<div class="gtLamps"><span class="abs">ABS</span><span class="tc">TC</span>' +
+    '<span class="gtTyre" title="Temperatura dos pneus"><i></i><i></i><i></i><i></i></span></div>';
+  const d = document.createElement('div'); d.id = 'gtDelta'; d.setAttribute('aria-live', 'off');
+  d.innerHTML = '<b></b><small></small>';
+  const bd = document.createElement('div'); bd.id = 'gtBoard';
+  bd.innerHTML = '<div class="gtPosHead"><b>–</b><span>/ –</span><small>POSIÇÃO</small></div><ol></ol>';
+  hud.append(c, d, bd);
+  GT.el = { c, d, bd, segs: [...c.querySelectorAll('.gtRpm i')], spd: c.querySelector('.gtSpd b'), gear: c.querySelector('.gtGear b'),
+    abs: c.querySelector('.abs'), tc: c.querySelector('.tc'), tyres: [...c.querySelectorAll('.gtTyre i')], db: d.querySelector('b'), ds: d.querySelector('small'),
+    ph: bd.querySelector('.gtPosHead b'), pt: bd.querySelector('.gtPosHead span'), ol: bd.querySelector('ol') };
+  return GT.el;
+}
+const gtFmt = t => { t = Math.max(0, t); const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + s.toFixed(2).padStart(5, '0').replace('.', ',') };
+function gtKey() { try { return 'r' + document.getElementById('route').selectedIndex + '_' + Math.round(length) + '_m' + model } catch (e) { return '' } }
+function gtSaveBest() { try { localStorage.setItem('pista-gt-best-v1', JSON.stringify(GT.best)) } catch (e) { } }
+function gtLapDone(lapTime, trace) {
+  const b = GT.best[GT.key];
+  GT.lastLap = lapTime;
+  if (!b || lapTime < b.t) { GT.best[GT.key] = { t: +lapTime.toFixed(3), tr: trace.map(n => +n.toFixed(2)) }; GT.newBest = 3; gtSaveBest() }
+}
+function gtTrack() {
+  const racing = mode === 'race' && !deliveryRun && length > 0;
+  if (!racing) {
+    if (GT.run && mode === 'finish' && z >= raceDistance() - 2) { const t = elapsed - GT.run.start; if (t > 5) gtLapDone(t, GT.run.tr) }
+    if (mode !== 'pause') GT.run = null;
+    return;
+  }
+  if (!GT.run || elapsed < GT.run.lastE - .01 || z < GT.run.lastZ - 30) {
+    GT.key = gtKey(); GT.run = { lap: Math.floor(z / length), start: elapsed, tr: [], lastE: elapsed, lastZ: z }; GT.lastLap = null; GT.newBest = 0;
+  }
+  const R = GT.run, lap = Math.floor(z / length);
+  if (lap > R.lap && z < raceDistance()) {
+    const t = elapsed - R.start; if (t > 5) gtLapDone(t, R.tr);
+    R.lap = lap; R.start = elapsed; R.tr = [];
+  }
+  const idx = Math.floor((z - R.lap * length) / 10);
+  while (R.tr.length <= idx && R.tr.length < 2000) R.tr.push(elapsed - R.start);
+  R.lastE = elapsed; R.lastZ = z;
+}
+function gtDelta() {
+  const R = GT.run, b = GT.best[GT.key];
+  if (!R || !b || !b.tr || b.tr.length < 3) return null;
+  const pos = (z - R.lap * length) / 10, i = Math.floor(pos);
+  if (pos < 2 || i + 1 >= b.tr.length) return null;
+  const ref = b.tr[i] + (b.tr[i + 1] - b.tr[i]) * (pos - i);
+  return (elapsed - R.start) - ref;
+}
+function gtUpdate(dt) {
+  const E = gtBuild(); if (!E) return;
+  gtTrack();
+  const show = GT.on && mode === 'race' && camMode !== 2;
+  document.body.classList.toggle('gtOn', show);
+  document.body.classList.toggle('gtBoardOn', show && duel && rivals.length > 1);
+  if (!show) return;
+  // velocímetro, marcha e giro
+  const kmh = Math.round(Math.abs(v) * 3.6) + '';
+  if (E.spd.textContent !== kmh) E.spd.textContent = kmh;
+  const g = (document.getElementById('march')?.textContent || 'N');
+  if (E.gear.textContent !== g) E.gear.textContent = g;
+  const r = Math.max(0, Math.min(1, typeof rpm === 'number' ? rpm : 0)), lit = Math.round(r * E.segs.length);
+  if (lit !== GT.lit) { E.segs.forEach((s, i) => s.classList.toggle('on', i < lit)); GT.lit = lit }
+  E.c.classList.toggle('shift', r > .9 && Math.floor(performance.now() / 90) % 2 === 0);
+  // ABS (freando forte com pneu travando) e controle de tração (patinando ao acelerar)
+  const acc = (v - GT.pv) / Math.max(.001, dt); GT.pv = v;
+  let braking = false; try { braking = brakesOn() } catch (e) { }
+  const slip = typeof tireSlip === 'number' ? tireSlip : 0;
+  if (braking && v > 5 && (slip > .07 || raining || acc < -9)) GT.absT = .25;
+  if (!braking && v > 1.5 && v < 30 && acc > 1 && (slip > .085 || (raining && acc > 3))) GT.tcT = .25;
+  GT.absT -= dt; GT.tcT -= dt;
+  const blink = Math.floor(performance.now() / 110) % 2 === 0;
+  E.abs.classList.toggle('on', GT.absT > 0 && blink); E.tc.classList.toggle('on', GT.tcT > 0 && blink);
+  // temperatura dos pneus (só informativa): esquenta com escorregamento, freadas e curvas; esfria devagar
+  const roll = typeof bodyRoll === 'number' ? bodyRoll : 0, sp = Math.abs(v) / 50;
+  for (let i = 0; i < 4; i++) {
+    const front = i < 2, outer = (i % 2 === 0 ? -1 : 1) * Math.sign(roll || 0) > 0;
+    const heat = .3 + sp * .22 + Math.min(.4, slip * 3) + (braking && front ? .18 * sp : 0) + (outer ? Math.min(.15, Math.abs(roll) * 2) : 0) + (raining ? -.08 : 0);
+    GT.tires[i] += (heat - GT.tires[i]) * Math.min(1, dt * (heat > GT.tires[i] ? .5 : .12));
+    const t = GT.tires[i], col = t < .36 ? '#5fb4ff' : t < .62 ? '#7ee06d' : t < .78 ? '#ffc23d' : '#ff5a3c';
+    if (E.tyres[i].style.background !== col) E.tyres[i].style.background = col;
+  }
+  // diferença para a sua melhor volta, ao vivo
+  const dlt = gtDelta(), b = GT.best[GT.key];
+  const lapT = GT.run ? elapsed - GT.run.start : 0;
+  if (dlt !== null) {
+    const txt = (dlt < 0 ? '−' : '+') + Math.abs(dlt).toFixed(2).replace('.', ',');
+    if (E.db.textContent !== txt) E.db.textContent = txt;
+    E.d.className = dlt < -.005 ? 'fast' : dlt > .005 ? 'slow' : '';
+  } else { E.db.textContent = gtFmt(lapT); E.d.className = 'plain' }
+  GT.newBest = Math.max(0, (GT.newBest || 0) - dt);
+  const sub = GT.newBest > 0 ? 'Nova melhor volta! ' + gtFmt(b.t) : (dlt !== null ? 'Volta ' + gtFmt(lapT) + ' · ' : '') + (b ? 'Melhor ' + gtFmt(b.t) : (GT.lastLap ? 'Última ' + gtFmt(GT.lastLap) : '1ª volta vira a referência'));
+  if (E.ds.textContent !== sub) E.ds.textContent = sub;
+  // tabela de posições do grid
+  if (duel && rivals.length > 1 && performance.now() - GT.boardAt > 200) { GT.boardAt = performance.now(); gtBoard(E) }
+}
+function gtBoard(E) {
+  const total = rivals.length + 1, sp = Math.max(9, Math.abs(v));
+  const fin = typeof raceDistance === 'function' ? raceDistance() : 1e9;
+  const rows = rivals.map(r => ({ n: r.driver || r.name.replace('Rival · ', '').split(' · ')[0], s: r.finish !== undefined ? fin + 1e3 - r.finish : r.s, sp: r.speed || 0, me: false, done: r.finish !== undefined, car: (r.name.split(' · ').pop() || '') }))
+    .concat([{ n: 'Você', s: z, sp: v, me: true }]).sort((a, b) => b.s - a.s);
+  const me = rows.findIndex(r => r.me);
+  E.ph.textContent = me + 1; E.pt.textContent = '/ ' + total;
+  const small = innerWidth < 640 || innerHeight < 700;
+  let pick = rows.map((r, i) => i);
+  if (small) { const keep = new Set([0, me - 1, me, me + 1].filter(i => i >= 0 && i < rows.length)); pick = [...keep].sort((a, b) => a - b) }
+  const html = pick.map((i, k) => {
+    const r = rows[i];
+    let gap = '';
+    if (!r.me) {
+      if (r.done) gap = 'chegou';
+      else { const sec = (r.s - z) / Math.max(8, (sp + r.sp) / 2); gap = Math.abs(sec) < .05 ? '0,0' : (sec > 0 ? '+' : '−') + Math.abs(sec).toFixed(1).replace('.', ',') }
+    }
+    const jump = k > 0 && pick[k - 1] !== i - 1 ? ' class="jump"' : '';
+    return '<li' + (r.me ? ' class="me"' : jump) + '><em>' + (i + 1) + '</em><span>' + r.n + (r.car && !small ? '<small>' + r.car + '</small>' : '') + '</span><b>' + gap + '</b></li>';
+  }).join('');
+  if (E.ol.innerHTML !== html) E.ol.innerHTML = html;
+}
+(function gtLoop() {
+  let t0 = performance.now();
+  const tick = now => { const dt = Math.min(.1, (now - t0) / 1000); t0 = now; try { gtUpdate(dt) } catch (e) { } requestAnimationFrame(tick) };
+  requestAnimationFrame(tick);
+})();
+// Liga/desliga em "Mais opções"
+(function gtToggle() {
+  const add = () => {
+    const list = document.getElementById('xMoreList'); if (!list || document.getElementById('gtToggle')) return !!list;
+    const b = document.createElement('button'); b.type = 'button'; b.id = 'gtToggle';
+    const label = () => b.textContent = 'Painel da corrida: ' + (GT.on ? 'estilo GT' : 'clássico');
+    label(); b.onclick = () => { GT.on = !GT.on; try { localStorage.setItem('pista-gt-hud', GT.on ? '1' : '0') } catch (e) { } label() };
+    list.append(b); return true;
+  };
+  let n = 0; const iv = setInterval(() => { if (add() || ++n > 40) clearInterval(iv) }, 500);
+})();
+
+</script>
   <script>if ('serviceWorker' in navigator && location.protocol === 'https:') { addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => { })); let had = !!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had) { had = true; return } try { if (sessionStorage.getItem('sw-reloaded')) return; sessionStorage.setItem('sw-reloaded', '1') } catch (e) { } if (typeof mode === 'undefined' || mode === 'menu') location.reload(); else try { toastAcc('🔄 Nova versão do jogo pronta: recarregue a página depois da corrida') } catch (e) { } }) }</script>
 </body>
 
