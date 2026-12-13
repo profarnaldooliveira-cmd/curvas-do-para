@@ -14279,32 +14279,45 @@ function circItem(it, project, c, E, runoff, T, lit) {
     else { ctx.fillStyle = T('#4a3626'); ctx.fillRect(px - k * .2, py - H * .4, k * .4, H * .4); ctx.fillStyle = T('#3f6b33'); ctx.beginPath(); ctx.arc(px, py - H * .62, H * .33, 0, 7); ctx.fill() }
     return;
   }
-  if (it.k === 'stand') { // arquibancada: degraus com profundidade, torcida, teto com sombra
+  if (it.k === 'stand') { // arquibancada: degraus, setores com escadas, torcida em perspectiva, teto com sombra
     const rows = 8, dl = 1.7, dh = 1.15, base = E + runoff + 3, a = it.s, b = it.s + it.len - .35;
     const p0 = project(b, sd * base); if (p0[2] < .3) return;
-    const near = p0[2] > 1.6, crowd = circCrowd(), seat = ['#2f5d8a', '#c33b34', '#e0a42a', '#1d8a4c'][it.seed % 4];
-    const back = sd * (base + rows * dl), top = .9 + rows * dh;
+    const near = p0[2] > 1.6, seat = ['#2f5d8a', '#c33b34', '#e0a42a', '#1d8a4c'][it.seed % 4];
+    const back = sd * (base + rows * dl), top = .9 + rows * dh, aisle = .9;
+    const shirts = ['#f3d34a', '#f4f1ea', '#e24c3a', '#2c7be0', '#28a35a', '#1d2430', '#ff8a2a', '#8e44ad', '#c8302a', '#ffffff'];
+    const skins = ['#c89474', '#8d5b3f', '#e8b896', '#5e3b29', '#b07a55'];
     poly([project(a, back, 0), project(b, back, 0), project(b, back, top + 4.2), project(a, back, top + 4.2)], T('#4c5257'));
     for (let r = rows - 1; r >= 0; r--) {
-      const l0 = sd * (base + r * dl), l1 = sd * (base + (r + 1) * dl), y = .9 + r * dh;
-      const riser = [project(a, l0, y - dh), project(b, l0, y - dh), project(b, l0, y), project(a, l0, y)];
-      poly(riser, T(seat, .62 - r * .015)); // espelho do degrau (cadeiras)
-      if (rand(it.seed * 17 + r * 3) < .72) {
-        if (crowd && p0[2] > 2.2) { ctx.save(); ctx.globalAlpha = night ? .5 : .9; poly(riser, crowd); ctx.restore() }
-        else poly(riser, T(['#7b6559', '#625d6d', '#726656', '#606859'][(r * 3 + it.seed) % 4], .9));
+      const l0 = sd * (base + r * dl), l1 = sd * (base + (r + 1) * dl), y = .9 + r * dh, shade = r >= rows - 3 ? .78 - (r - rows + 3) * .07 : 1;
+      poly([project(a, l0, y - dh), project(b, l0, y - dh), project(b, l0, y), project(a, l0, y)], T('#9aa0a3', .9 * shade)); // espelho do degrau (concreto)
+      poly([project(a, l0, y), project(b, l0, y), project(b, l1, y), project(a, l1, y)], T(seat, .82 * shade)); // fileira de cadeiras
+      // escada de acesso no começo do setor
+      poly([project(a, l0, y), project(a + aisle, l0, y), project(a + aisle, l1, y), project(a, l1, y)], T('#b9bec1', shade));
+      // torcida: pessoas sentadas, do tamanho certo para a distância (nível de detalhe pela escala)
+      const lp = l0 + sd * dl * .3, kr = project((a + b) / 2, lp, y)[2];
+      if (night && kr < 3) continue;
+      if (kr > 2.6) {
+        const step = kr > 6 ? .62 : 1.24, wPer = kr > 6 ? .42 : 1.02;
+        for (let s = a + aisle + .35; s < b - .2; s += step) {
+          const id = Math.floor(s * 7) * 13 + r * 101 + it.seed * 7;
+          if (rand(id) < .16) continue; // cadeira vazia
+          const [px, py, k] = project(s, lp, y);
+          const bw = k * wPer, th = k * .62;
+          ctx.fillStyle = T(shirts[Math.floor(rand(id + 1) * shirts.length)], shade); ctx.fillRect(px - bw / 2, py - th, bw, th);
+          if (kr > 6) { ctx.fillStyle = T(skins[Math.floor(rand(id + 2) * skins.length)], shade); ctx.fillRect(px - bw * .28, py - th - k * .26, bw * .56, k * .26) }
+          else { ctx.fillStyle = T(skins[Math.floor(rand(id + 2) * skins.length)], shade * .95); ctx.fillRect(px - bw * .4, py - th - k * .18, bw * .8, k * .18) }
+        }
+      } else {
+        // de longe: a massa de gente vira faixas de cor suaves (sem padrão "chuviscado")
+        const tone = T(['#8a6f63', '#6f6878', '#7f7262', '#6d7468'][(r + it.seed) % 4], shade);
+        poly([project(a + aisle, l0, y), project(b, l0, y), project(b, lp + sd * .4, y + .55), project(a + aisle, lp + sd * .4, y + .55)], tone);
       }
-      const tread = [project(a, l0, y), project(b, l0, y), project(b, l1, y), project(a, l1, y)];
-      poly(tread, T(seat, .85));
-      if (rand(it.seed * 13 + r) < .86) {
-        if (crowd && p0[2] > 2.2) { ctx.save(); ctx.globalAlpha = night ? .55 : 1; poly(tread, crowd); ctx.restore() }
-        else poly(tread, T(['#8a6f63', '#6f6878', '#7f7262', '#6d7468'][(r + it.seed) % 4], .95));
-      }
-      if (r >= rows - 3) poly(tread, 'rgba(0,0,0,' + (.16 + (r - rows + 3) * .06).toFixed(2) + ')'); // sombra do teto
     }
     if (near) for (let q = 0; q <= 1; q++) { const s = q ? b - .2 : a + .2, [x0, y0, k] = project(s, sd * (base + .3), .9), t2 = project(s, sd * (base + .3), top + 4); ctx.fillStyle = T('#c9ced1'); ctx.fillRect(x0 - k * .12, t2[1], k * .24, y0 - t2[1]) }
     poly([project(a, sd * (base - .15), .9), project(b, sd * (base - .15), .9), project(b, sd * (base - .15), 2.1), project(a, sd * (base - .15), 2.1)], night ? 'rgba(90,110,130,.25)' : 'rgba(200,225,240,.28)'); // vidro de proteção
     poly([project(a, sd * (base - .15), 2.05), project(b, sd * (base - .15), 2.05), project(b, sd * (base - .15), 2.15), project(a, sd * (base - .15), 2.15)], T('#dfe5e8'));
-    poly([project(a, sd * (base - .6), top + 4), project(b, sd * (base - .6), top + 4), project(b, back, top + 4.6), project(a, back, top + 4.6)], T('#e6e9e9'));
+    poly([project(a, sd * (base - .6), top + 4), project(b, sd * (base - .6), top + 4), project(b, back, top + 4.6), project(a, back, top + 4.6)], T('#7d868b'));
+    if (near) for (let q = 1; q < 4; q++) { const s = a + q * (b - a) / 4; poly([project(s - .08, sd * (base - .6), top + 4), project(s + .08, sd * (base - .6), top + 4), project(s + .08, back, top + 4.6), project(s - .08, back, top + 4.6)], T('#5c6469')) }
     if (near) for (let q = 0; q < 3; q++) { // bandeirinhas na beira do teto
       const s = a + (q + .5) * (b - a) / 3, [fx, fy, k] = project(s, sd * (base - .6), top + 4.6);
       ctx.fillStyle = T('#c9ced1'); ctx.fillRect(fx - k * .03, fy - k * 2.2, k * .06, k * 2.2);
