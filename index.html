@@ -13530,6 +13530,55 @@ body.gtBoardOn #racePos { display: none !important }
 @media (min-width: 641px) and (max-height: 700px) and (min-height: 461px) {
   #gtBoard li span small { display: none }
 }
+#gtCluster .gtDl { display: none }
+/* ===== celular em pé: tudo menor e encostado nas bordas, centro livre para a pista ===== */
+@media (orientation: portrait) and (max-width: 600px) {
+  body.inRace #stats { transform: scale(.72); transform-origin: top left }
+  body.inRace #hudActions { transform: scale(.8); transform-origin: top right }
+  body.gtPhone #gtDelta { display: none !important }
+  body.gtPhone #gtCluster { bottom: auto; transform: none; width: 118px; padding: 4px 7px 5px; border-radius: 10px }
+  body.gtPhone #gtCluster .gtRpm { height: 4px; gap: 1px }
+  body.gtPhone #gtCluster .gtMain { gap: 6px; margin-top: 3px; align-items: center }
+  body.gtPhone #gtCluster .gtSpd b, body.gtPhone #gtCluster .gtGear b { font-size: 21px; letter-spacing: 0 }
+  body.gtPhone #gtCluster .gtGear { padding-left: 6px }
+  body.gtPhone #gtCluster small { font-size: 8px; margin-top: 0 }
+  body.gtPhone #gtCluster .gtLamps { display: none }
+  body.gtPhone #gtCluster .gtDl { display: block; position: absolute; left: 50%; top: calc(100% + 3px); transform: translateX(-50%); padding: 1px 6px; border-radius: 6px; font: italic 800 11px/1.2 system-ui, sans-serif; color: #fff; background: #0b1114b3; white-space: nowrap }
+  body.gtPhone #gtCluster .gtDl:empty { display: none }
+  body.gtPhone #gtCluster .gtDl.fast { background: #138a3ee6 }
+  body.gtPhone #gtCluster .gtDl.slow { background: #b8261ce6 }
+  body.gtPhone #gtBoard { width: 116px; font-size: 10px; left: max(8px, env(safe-area-inset-left)); bottom: calc(env(safe-area-inset-bottom, 0px) + 158px) }
+  body.gtPhone #gtBoard .gtPosHead { margin-bottom: 3px; gap: 3px }
+  body.gtPhone #gtBoard .gtPosHead b { font-size: 19px; padding: 1px 6px; border-radius: 5px }
+  body.gtPhone #gtBoard .gtPosHead span { font-size: 12px }
+  body.gtPhone #gtBoard .gtPosHead small { font-size: 7px }
+  body.gtPhone #gtBoard ol { gap: 1px }
+  body.gtPhone #gtBoard li { grid-template-columns: 18px minmax(0, 1fr) auto; border-radius: 3px; background: #05080aa6 }
+  body.gtPhone #gtBoard li em { padding: 2px 0 }
+  body.gtPhone #gtBoard li span { padding: 0 4px }
+  body.gtPhone #gtBoard li b { padding: 0 4px; font-size: 10px }
+  body.gtPhone #gtBoard li.jump { margin-top: 3px }
+  body.gtPhone #gtBoard li.me { background: #e9f1f3; color: #0b1114 }
+  body.gtPhone #miniToast { margin-top: 14px }
+  body.compactHud #routeHUD { width: 98px !important; padding: 4px 6px !important }
+  body.compactHud #routeHUD p { font-size: 9px !important; margin: 1px 0 !important; line-height: 1.2 }
+  body.compactHud #routeHUD p + p, body.compactHud #routeHUD #careerLive { display: none !important }
+  body.compactHud #map { max-height: 42px; width: 100% }
+  #miniToast { font-size: 11px !important; max-width: 52vw !important; padding: 4px 8px !important; border-radius: 9px !important }
+  /* seta, alerta, farol e buzina: grade de ícones pequenos acima do volante, em vez de uma coluna alta */
+  body.inRace #mobileSignals { left: max(8px, env(safe-area-inset-left)) !important; right: auto !important; transform: none !important; bottom: calc(84px + env(safe-area-inset-bottom)) !important;
+    flex-direction: row !important; flex-wrap: wrap !important; width: 108px !important; gap: 3px !important; opacity: .85 }
+  body.inRace #mobileSignals button { width: 34px; min-width: 0; height: 30px; padding: 0 !important; font-size: 0 !important; display: grid; place-items: center; border-radius: 8px }
+  body.inRace #mobileSignals button::after { font-size: 15px; line-height: 1; color: #eef4ee }
+  body.inRace #mobileSignals button[data-command="left"]::after { content: '↰' }
+  body.inRace #mobileSignals button[data-command="right"]::after { content: '↱' }
+  body.inRace #mobileSignals button[data-command="hazard"]::after { content: '⚠'; color: #ffb43d }
+  body.inRace #mobileSignals button[data-command="lights"]::after { content: '💡'; font-size: 13px }
+  body.inRace #mobileSignals button[data-command="horn"]::after { content: '📯'; font-size: 13px }
+  body.inRace #mobileSignals button[data-command="gearDown"]::after { content: 'M−'; font-size: 11px; font-weight: 800 }
+  body.inRace #mobileSignals button[data-command="gearUp"]::after { content: 'M+'; font-size: 11px; font-weight: 800 }
+  body.inRace #mobileSignals button.activeCmd::after { color: #182313 }
+}
 
 #circScreen { position: fixed; inset: 0; z-index: 60; overflow-y: auto; -webkit-overflow-scrolling: touch; background: radial-gradient(120% 80% at 80% 0%, #1d2b33 0%, #0b1013 60%, #07090b 100%); color: #eef3f5; font: 15px/1.45 system-ui, -apple-system, Segoe UI, sans-serif; padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)) }
 #circScreen[hidden], #circResult[hidden] { display: none }
@@ -13686,7 +13735,7 @@ function gtBuild() {
   const segs = Array.from({ length: 26 }, (_, i) => '<i' + (i >= 21 ? ' class="red"' : '') + '></i>').join('');
   const c = document.createElement('div'); c.id = 'gtCluster'; c.setAttribute('aria-hidden', 'true');
   c.innerHTML = '<div class="gtRpm">' + segs + '</div>' +
-    '<div class="gtMain"><div class="gtSpd"><b>0</b><small>km/h</small></div><div class="gtGear"><b>N</b><small>marcha</small></div></div>' +
+    '<div class="gtMain"><div class="gtSpd"><b>0</b><small>km/h</small></div><div class="gtGear"><b>N</b><small>marcha</small></div><span class="gtDl"></span></div>' +
     '<div class="gtLamps"><span class="abs">ABS</span><span class="tc">TC</span>' +
     '<span class="gtTyre" title="Temperatura dos pneus"><i></i><i></i><i></i><i></i></span></div>';
   const d = document.createElement('div'); d.id = 'gtDelta'; d.setAttribute('aria-live', 'off');
@@ -13695,7 +13744,7 @@ function gtBuild() {
   bd.innerHTML = '<div class="gtPosHead"><b>–</b><span>/ –</span><small>POSIÇÃO</small></div><ol></ol>';
   hud.append(c, d, bd);
   GT.el = { c, d, bd, segs: [...c.querySelectorAll('.gtRpm i')], spd: c.querySelector('.gtSpd b'), gear: c.querySelector('.gtGear b'),
-    abs: c.querySelector('.abs'), tc: c.querySelector('.tc'), tyres: [...c.querySelectorAll('.gtTyre i')], db: d.querySelector('b'), ds: d.querySelector('small'),
+    dl: c.querySelector('.gtDl'), abs: c.querySelector('.abs'), tc: c.querySelector('.tc'), tyres: [...c.querySelectorAll('.gtTyre i')], db: d.querySelector('b'), ds: d.querySelector('small'),
     ph: bd.querySelector('.gtPosHead b'), pt: bd.querySelector('.gtPosHead span'), ol: bd.querySelector('ol') };
   return GT.el;
 }
@@ -13775,6 +13824,8 @@ function gtUpdate(dt) {
     if (E.db.textContent !== txt) E.db.textContent = txt;
     E.d.className = dlt < -.005 ? 'fast' : dlt > .005 ? 'slow' : '';
   } else { E.db.textContent = gtFmt(lapT); E.d.className = 'plain' }
+  if (dlt !== null) { const t2 = (dlt < 0 ? '−' : '+') + Math.abs(dlt).toFixed(2).replace('.', ','); if (E.dl.textContent !== t2) E.dl.textContent = t2; E.dl.className = 'gtDl ' + (dlt < -.005 ? 'fast' : dlt > .005 ? 'slow' : '') } else if (E.dl.textContent) { E.dl.textContent = ''; E.dl.className = 'gtDl' }
+  gtPlace(E);
   GT.newBest = Math.max(0, (GT.newBest || 0) - dt);
   const sub = GT.newBest > 0 ? 'Nova melhor volta! ' + gtFmt(b.t) : (dlt !== null ? 'Volta ' + gtFmt(lapT) + ' · ' : '') + (b ? 'Melhor ' + gtFmt(b.t) : (GT.lastLap ? 'Última ' + gtFmt(GT.lastLap) : '1ª volta vira a referência'));
   if (E.ds.textContent !== sub) E.ds.textContent = sub;
@@ -13819,6 +13870,21 @@ function gtBoard(E) {
   };
   let n = 0; const iv = setInterval(() => { if (add() || ++n > 40) clearInterval(iv) }, 500);
 })();
+
+// celular em pé: velocidade e marcha no topo, entre o tempo e os botões (libera o centro da tela para a pista)
+function gtPlace(E) {
+  const portrait = innerHeight > innerWidth && innerWidth <= 600;
+  document.body.classList.toggle('gtPhone', portrait);
+  if (!portrait) { if (E.c.style.top) { E.c.style.left = E.c.style.top = '' } return }
+  const st = document.getElementById('stats')?.getBoundingClientRect(), ac = document.getElementById('hudActions')?.getBoundingClientRect();
+  if (!st || !ac || !st.width) return;
+  const cw = E.c.offsetWidth || 120, avail = ac.left - st.right;
+  let left, top;
+  if (avail >= cw + 6) { left = st.right + (avail - cw) / 2; top = st.top }
+  else { left = (innerWidth - cw) / 2; top = Math.max(st.bottom, ac.bottom) + 6 }
+  const L = Math.round(left) + 'px', T = Math.round(top) + 'px';
+  if (E.c.style.left !== L) E.c.style.left = L; if (E.c.style.top !== T) E.c.style.top = T;
+}
 
 // ===================== Modo Circuitos: 4 pistas inspiradas em circuitos famosos + campeonato =====================
 // Cada circuito é descrito por curvas (início em m, comprimento em m, ângulo em graus; + = direita) e relevo.
