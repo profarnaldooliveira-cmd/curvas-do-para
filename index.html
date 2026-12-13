@@ -4555,8 +4555,8 @@
     function scene() {
       const shake = (impact > 0 ? (Math.random() - .5) * impact * 7 : 0) + (mode === 'race' ? Math.sin(elapsed * 41) * .35 * clamp((v - 36) / 14, 0, 1) : 0);
       const rideMod = (customs[model]?.rideHeight ?? 0) * -.12;
-      const camBack = [6.4, 8.6, 2.55, 1.85][camMode];
-      const camUp = [2.95, 4.15, 1.38 + rideMod, 1.18 + rideMod][camMode];
+      const camBack = [7.1, 8.6, 2.55, 1.85][camMode];
+      const camUp = [3.3, 4.15, 1.38 + rideMod, 1.18 + rideMod][camMode];
       const horizonRatio = [.41, .44, .38, .40][camMode];
       const car = cars[model], horizon = h * horizonRatio + shake + cam3dPitch();
       const fovKick = (mode === 'race' || mode === 'pause') && camMode < 2 ? (1 - .085 * clamp((v - 22) / 26, 0, 1)) * (nitroOn ? .93 : 1) : 1;
@@ -6017,10 +6017,15 @@
       const q34 = angN && images['ang' + angN + (direction === 1 ? 'rr' : 'fl')];
       const photoOnly = !!(q34 && ready(q34) && !bike && (smallCar || type.photoBig));
       if (photoOnly) {
-        const latC = vehicleX - (center(origin) + x), depC = s - origin;
-        const ang = Math.atan2(Math.abs(latC), Math.max(.1, depC));
+        const depC = s - origin, tgV = slope(origin) + ((mode === 'race' || mode === 'pause') ? cameraHeading * (camMode < 2 ? .20 : .32) : 0);
+        // posição lateral como a câmera vê (já descontada a direção da câmera) e direção da pista no ponto do carro:
+        // um carro alinhado com a pista numa curva aparece de traseira, não "de lado"
+        const latM = vehicleX - (center(origin) + x) - tgV * depC;
+        const relA = Math.atan2(latM, Math.max(.1, depC)) - Math.atan(slope(s) - tgV);
+        const latC = Math.abs(relA) < .015 ? latM : relA;
+        const ang = Math.abs(relA);
         // Colado ao lado da câmera (saindo da tela): não desenha.
-        if (depC <= 2.2 && Math.abs(latC) > 1.3) { ctx.restore(); return }
+        if (depC <= 2.2 && Math.abs(latM) > 1.3) { ctx.restore(); return }
         // 0 = traseira (até ~30°), 1 = diagonal 3/4 (até ~66°), 2 = lateral. Histerese evita trocar de foto à toa.
         const view = item.photoView ?? 0, up1 = 1.02, up2 = 1.3, gap = .12;
         let next = view;
@@ -14016,6 +14021,21 @@ var CIRC_DEF = [
 ];
 var CIRCMAP = {};
 function circBuild(c) {
+  // escala do circuito: curvas mais longas e abertas (a curva "dura" mais e dá tempo de frear e contornar)
+  if (!c.scaled) {
+    const k = c.scale || 1.4, S = v => Math.round(v * k);
+    c.length = S(c.length);
+    c.turns = c.turns.map(([s0, len, a]) => [S(s0), S(len), a]);
+    c.hill = c.hill.map(([s0, h]) => [S(s0), h]);
+    c.names = (c.names || []).map(([s0, n]) => [S(s0), n]);
+    c.stands = (c.stands || []).map(([a, b, sd]) => [S(a), S(b), sd]);
+    c.bridges = (c.bridges || []).map(([s0, t]) => [S(s0), t]);
+    if (c.tunnel) c.tunnel = c.tunnel.map(S);
+    if (c.harbor) c.harbor = c.harbor.map(S);
+    c.hp = Math.round((c.hp || 150) * k);
+    c.scaled = true;
+    try { const r = routes.find(r => r.circuit === c.id); if (r) r.length = c.length } catch (e) { }
+  }
   const N = Math.ceil(c.length), k = new Float32Array(N);
   for (const [s0, len, ang] of c.turns) { const a = ang * Math.PI / 180; for (let i = 0; i < len; i++) { const t = (i + .5) / len; k[(s0 + i) % N] += a * 2 * Math.sin(Math.PI * t) ** 2 / len } }
   let th = new Float32Array(N + 1); for (let i = 0; i < N; i++) th[i + 1] = th[i] + k[i];
