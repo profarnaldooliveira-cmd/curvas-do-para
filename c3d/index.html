@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Curvas do Pará · Circuitos 3D (beta)</title>
+<meta name="claude:search" content="Jogo de corrida em 3D no navegador: um Uno com escada disputa a Copa Uno contra nove adversários num autódromo inspirado em Interlagos. Tem largada com luzes, voltas cronometradas, fantasma da melhor volta, painel estilo Gran Turismo e controles por teclado, toque e volante.">
+<meta name="theme-color" content="#0b1013">
+<link rel="icon" href="data:,">
+<style>
+/* VOICE: painel de corrida de TV, sóbrio | IDEA: a transmissão de uma prova de autódromo | PICTURE: a pista 3D ocupa tudo
+   COLOUR e TYPE: preto translúcido, branco e verde-limão (#d6ff60) da marca; system-ui itálico pesado nos números | LAYOUT: cantos */
+:root{color-scheme:dark;--lime:#d6ff60;--ink:#eef3f5;--glass:#05080ad0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1013;color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hud{position:fixed;z-index:5;pointer-events:none}
+body:not(.racing) .hud.r{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Pista 3D"></canvas>
+
+<style>
+#top{left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));display:flex;gap:8px;align-items:flex-start}
+.box{background:var(--glass);border:1px solid #ffffff22;border-radius:10px;padding:6px 12px}
+#tl small{display:block;font-size:10px;letter-spacing:1px;color:#aebcc2}
+#tl b{font:italic 800 24px/1.1 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#tl .row{display:flex;gap:18px}
+#delta{left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);text-align:center}
+#delta b{display:inline-block;min-width:96px;padding:3px 12px;border-radius:8px;font:italic 800 22px/1.15 system-ui,sans-serif;font-variant-numeric:tabular-nums;background:#0b1114b0;border:1px solid #ffffff26}
+#delta.fast b{background:#138a3ee0;border-color:#5df08a}#delta.slow b{background:#b8261ce0;border-color:#ff7a6b}
+#delta small{display:table;margin:3px auto 0;padding:1px 8px;border-radius:6px;background:#0b1114a0;font-size:11px;font-variant-numeric:tabular-nums}
+#board{left:max(12px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom));width:210px;font-size:13px}
+#board .ph{display:flex;align-items:baseline;gap:6px;margin-bottom:6px}
+#board .ph b{font:italic 900 36px/1 system-ui,sans-serif;background:var(--glass);border:1px solid #ffffff33;padding:2px 10px;border-radius:6px}
+#board .ph span{font:italic 800 20px/1 system-ui,sans-serif}
+#board ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+#board li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;background:var(--glass);border-radius:4px;overflow:hidden}
+#board li em{font-style:normal;font-weight:800;text-align:center;background:#ffffff1f;padding:4px 0}
+#board li span{padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+#board li b{padding:0 8px;font-variant-numeric:tabular-nums;font-size:12px}
+#board li.me{background:#e9f1f3;color:#0b1114}#board li.me em{background:var(--lime)}
+#board li.gap{margin-top:5px}
+#cluster{left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));width:300px;padding:8px 14px 9px;border-radius:14px 14px 18px 18px;background:linear-gradient(#0b1114d0,#05080ae6);border:1px solid #ffffff1f}
+#rpm{display:flex;gap:2px;height:9px;transform:skewX(-18deg)}
+#rpm i{flex:1;background:#ffffff1c;border-radius:1px}#rpm i.on{background:#e9f3f7}#rpm i.red{background:#ff3b2f33}#rpm i.red.on,#cluster.shift #rpm i.on{background:#ff3b2f}
+#cluster .m{display:flex;justify-content:center;align-items:flex-end;gap:14px;margin-top:4px;line-height:1}
+#cluster .m b{font:italic 800 40px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#cluster .m .g{border-left:2px solid #ffffff55;padding-left:14px}#cluster .m .g b{color:var(--lime)}
+#cluster small{display:block;font-size:10px;color:#c5d0d4;margin-top:2px}
+#map{right:max(12px,env(safe-area-inset-right));top:max(64px,calc(env(safe-area-inset-top) + 56px));width:150px;height:110px;background:var(--glass);border:1px solid #ffffff22;border-radius:12px}
+#laps{right:max(12px,env(safe-area-inset-right));top:calc(max(64px,calc(env(safe-area-inset-top) + 56px)) + 116px);width:150px;font-size:12px;display:grid;gap:2px}
+#laps span{display:flex;justify-content:space-between}#laps i{font-style:normal;font-weight:700}#laps .pb i{color:#c77dff}
+#banner{left:50%;top:26%;transform:translate(-50%,-6px);opacity:0;transition:.25s;padding:8px 22px;border-radius:10px;background:var(--glass);border:1px solid #ffffff33;font:italic 900 clamp(22px,4.4vw,40px)/1.1 system-ui,sans-serif;white-space:nowrap}
+#banner.on{opacity:1;transform:translate(-50%,0)}#banner.white{background:#fff;color:#0b1114}
+#warn{left:50%;top:18%;transform:translateX(-50%);opacity:0;padding:5px 14px;border-radius:8px;background:#f0a21ae6;color:#1b1100;font:900 15px/1.2 system-ui,sans-serif;letter-spacing:1.5px}
+#warn.on{opacity:1;animation:bl .7s steps(2) infinite}@keyframes bl{50%{opacity:.55}}
+#lightsHud{left:50%;top:max(14%,96px);transform:translateX(-50%);display:flex;gap:10px;padding:10px 14px;border-radius:12px;background:#05080ae6;opacity:0;transition:opacity .2s}
+#lightsHud.on{opacity:1}#lightsHud i{width:30px;height:30px;border-radius:50%;background:#3a1512;box-shadow:inset 0 0 0 3px #0008}#lightsHud i.on{background:#ff2a1a;box-shadow:0 0 18px #ff2a1a}
+</style>
+<div class="hud r" id="top"><div class="box" id="tl"><div class="row"><div><small>TEMPO</small><b id="tTime">0:00,00</b></div><div><small>VOLTA</small><b id="tLap">1/3</b></div></div></div></div>
+<div class="hud r" id="delta"><b id="dB">0:00,00</b><small id="dS">1ª volta vira a referência</small></div>
+<div class="hud r" id="board"><div class="ph"><b id="bPos">–</b><span id="bTot">/ 10</span></div><ol id="bList"></ol></div>
+<div class="hud r" id="cluster"><div id="rpm"></div><div class="m"><div><b id="cSpd">0</b><small>km/h</small></div><div class="g"><b id="cGear">N</b><small>marcha</small></div></div></div>
+<canvas class="hud r" id="map" width="300" height="220"></canvas>
+<div class="hud r box" id="laps"><span><b style="color:var(--lime)">Copa Uno</b></span><span>Última <i id="lLast">—</i></span><span id="lBestRow">Melhor <i id="lBest">—</i></span><span>Recorde <i id="lRec">—</i></span></div>
+<div class="hud" id="banner"></div><div class="hud" id="warn">FORA DA PISTA</div>
+<div class="hud" id="lightsHud"><i></i><i></i><i></i><i></i><i></i></div>
+
+<style>
+#ctl{position:fixed;z-index:6;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;gap:6px}
+#ctl button,.tb{font:inherit;color:#fff;background:#0f1a16e0;border:1px solid #ffffff2a;border-radius:10px;min-height:40px;padding:6px 12px;font-weight:700;cursor:pointer}
+body:not(.racing) #ctl{display:none}
+#touch{position:fixed;z-index:6;inset:auto 0 0 0;pointer-events:none;display:none;padding:0 max(10px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+body.touch.racing #touch{display:flex;justify-content:space-between;align-items:flex-end}
+#touch .grp{display:flex;gap:8px;pointer-events:auto}
+#touch button{width:74px;height:74px;border-radius:16px;border:1px solid #ffffff33;background:#0f1a16b8;color:#fff;font:800 22px/1 system-ui,sans-serif}
+#touch button.on{background:#d6ff60;color:#0b1114}
+#touch .ped button{width:96px;font-size:16px}
+body.touch #board{bottom:auto;top:calc(max(12px,env(safe-area-inset-top)) + 64px);width:150px;font-size:11px}
+body.touch #board .ph b{font-size:24px}body.touch #board .ph span{font-size:14px}
+@media (max-height:500px){#laps{display:none}}
+@media (orientation:portrait){#lightsHud{top:34%}#banner{top:46%}}
+body.touch #cluster{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 86px);width:180px;padding:5px 9px}
+body.touch #cluster .m b{font-size:26px}
+@media (max-width:640px){#tl b{font-size:18px}#delta b{font-size:16px;min-width:70px}#delta small{font-size:10px}
+ #map{width:110px;height:80px}#laps{width:110px;font-size:10px;top:calc(max(64px,calc(env(safe-area-inset-top) + 56px)) + 86px)}
+ #ctl button{min-height:34px;padding:4px 9px;font-size:13px}#touch button{width:64px;height:64px}#touch .ped button{width:82px}
+ #board li span{padding:0 5px}#lightsHud i{width:22px;height:22px}#banner{top:40%}#board li b{padding:0 5px;font-size:10px}#delta{top:calc(max(12px,env(safe-area-inset-top)) + 54px)}}
+@media (orientation:landscape){body.touch #cluster{bottom:max(10px,env(safe-area-inset-bottom))}}
+</style>
+<div id="ctl"><button type="button" id="bCam">Câmera</button><button type="button" id="bPause">II</button></div>
+<div id="touch"><div class="grp"><button type="button" id="tL" aria-label="Esquerda">◀</button><button type="button" id="tR" aria-label="Direita">▶</button></div>
+<div class="grp ped"><button type="button" id="tB">Frear</button><button type="button" id="tA">Acelerar</button></div></div>
+
+<style>
+.ov{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:radial-gradient(120% 90% at 70% 0%,#1d2b33e6,#07090bf2);overflow-y:auto}
+.ov[hidden]{display:none}
+.card{width:min(560px,100%);padding:20px;border-radius:18px;background:#101a1fe8;border:1px solid #ffffff24}
+.card small.k{font-size:11px;letter-spacing:.8px;color:#9fb0b7}
+.card h1{margin:2px 0 6px;font:italic 900 clamp(30px,6vw,44px)/1.05 system-ui,sans-serif}
+.card h1 span{color:var(--lime)}
+.card p{margin:6px 0;color:#c5d2d7}
+.card h3{margin:16px 0 6px;font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:#9fb0b7}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{flex:1 1 auto;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid #ffffff26;background:#ffffff08;color:#eef3f5;font:inherit;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--lime);color:#0b1114;border-color:var(--lime)}
+.go{display:block;width:100%;min-height:54px;margin-top:18px;border:0;border-radius:12px;background:var(--lime);color:#0b1114;font:italic 900 19px/1.2 system-ui,sans-serif;cursor:pointer}
+.ghost{display:block;width:100%;min-height:44px;margin-top:8px;border-radius:10px;border:1px solid #ffffff33;background:#ffffff0d;color:#eef3f5;font:inherit;font-weight:700;cursor:pointer;text-align:center;text-decoration:none;line-height:44px}
+.keys{font-size:12px;color:#9fb0b7;margin-top:10px}
+#load{font-size:13px;color:#9fb0b7;margin-top:8px}
+table.res{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+table.res td{padding:6px 6px;border-bottom:1px solid #ffffff14}table.res td:last-child{text-align:right}
+table.res tr.me td{color:var(--lime);font-weight:800;background:#d6ff6012}
+</style>
+<div class="ov" id="menu"><div class="card">
+  <small class="k">CURVAS DO PARÁ · CIRCUITOS 3D (BETA)</small>
+  <h1>Copa Uno <span>3D</span></h1>
+  <p>Seu Uno com escada contra 9 adversários no <b>Autódromo Vale do Sol</b>, inspirado em Interlagos: S logo após a largada, Reta Oposta em descida, miolo travado e a Subida dos Boxes.</p>
+  <h3>Voltas</h3><div class="seg" data-k="laps"><button type="button" data-v="2">2</button><button type="button" data-v="3" class="on">3</button><button type="button" data-v="5">5</button></div>
+  <h3>Adversários</h3><div class="seg" data-k="diff"><button type="button" data-v="0">Fácil</button><button type="button" data-v="1" class="on">Médio</button><button type="button" data-v="2">Difícil</button><button type="button" data-v="3">Pro</button></div>
+  <h3>Horário</h3><div class="seg" data-k="tod"><button type="button" data-v="day" class="on">Dia</button><button type="button" data-v="dusk">Fim de tarde</button></div>
+  <h3>Ajuda na direção</h3><div class="seg" data-k="assist"><button type="button" data-v="1" class="on">Ligada</button><button type="button" data-v="0">Desligada</button></div>
+  <button type="button" class="go" id="goBtn" disabled>Carregando a pista…</button>
+  <a class="ghost" href="../" id="backLink">← Voltar ao Curvas do Pará</a>
+  <p class="keys">Teclado: setas ou W A S D · C troca a câmera · P pausa. Também funciona com volante ou controle.</p>
+  <p id="load"></p>
+</div></div>
+<div class="ov" id="result" hidden><div class="card">
+  <small class="k" id="rTrack">AUTÓDROMO VALE DO SOL</small>
+  <h1 id="rTitle">Resultado</h1>
+  <table class="res" id="rTable"></table>
+  <p id="rNote"></p>
+  <button type="button" class="go" id="rAgain">Correr de novo</button>
+  <button type="button" class="ghost" id="rMenu">Mudar opções</button>
+</div></div>
+<div class="ov" id="paused" hidden><div class="card"><h1>Pausa</h1><button type="button" class="go" id="pResume">Continuar</button><button type="button" class="ghost" id="pQuit">Sair da corrida</button></div></div>
+
+<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
+<script type="module" src="./g-aa82f54e03.js"></script>
+</body>
+</html>
