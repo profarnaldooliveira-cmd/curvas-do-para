@@ -140,7 +140,7 @@ sun.castShadow = true; sun.shadow.mapSize.set(MOBILE ? 1024 : 2048, MOBILE ? 102
 Object.assign(sun.shadow.camera, { left: -55, right: 55, top: 55, bottom: -55, near: 1, far: 400 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .03;
 scene.add(sun, sun.target);
 const hemi = new THREE.HemisphereLight(0xcfe3ff, 0x4a5a32, 1.1); scene.add(hemi);
-const sunDir = new THREE.Vector3();
+const sunDir = new THREE.Vector3(), photoTint = new THREE.Color(1, 1, 1);
 let envRT = null;
 function setTime(tod) {
   const u = sky.material.uniforms;
@@ -152,6 +152,8 @@ function setTime(tod) {
   hemi.intensity = tod === 'dusk' ? .7 : 1.1; hemi.color.set(tod === 'dusk' ? 0xffd2b0 : 0xcfe3ff);
   scene.fog = new THREE.Fog(tod === 'dusk' ? 0xc9a48e : 0xc4d3dc, 350, 2600);
   renderer.toneMappingExposure = tod === 'dusk' ? .75 : .9;
+  photoTint.setRGB(...(tod === 'dusk' ? [1.05, .86, .74] : [1.08, 1.06, 1.04]));
+  for (const c of cars) if (c.obj.userData.tint) c.obj.userData.tint.copy(photoTint);
   // reflexos da pintura vêm do próprio céu
   const pm = new THREE.PMREMGenerator(renderer); const sc = new THREE.Scene(); const s2 = new Sky(); s2.scale.setScalar(1000); Object.assign(s2.material.uniforms.sunPosition.value, sunDir);
   for (const k of ['turbidity', 'rayleigh', 'mieCoefficient', 'mieDirectionalG']) s2.material.uniforms[k].value = u[k].value;
@@ -377,7 +379,7 @@ function buildGantry() {
   const span = W * 2 + 4;
   for (const x of [-span / 2, span / 2]) { const p = new THREE.Mesh(new THREE.BoxGeometry(.5, 8, .5), M.dark); p.position.set(x, 4, 0); p.castShadow = true; grp.add(p) }
   const beam = new THREE.Mesh(new THREE.BoxGeometry(span + .5, 1.4, .7), new THREE.MeshStandardMaterial({ color: 0x1b2328, roughness: .6 })); beam.position.set(0, 7.4, 0); beam.castShadow = true; grp.add(beam);
-  const sign = canvasTex(512, 64, (g, w, h) => { g.fillStyle = '#1b2328'; g.fillRect(0, 0, w, h); g.fillStyle = '#d6ff60'; g.font = 'italic 900 44px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('CURVAS DO PARÁ · COPA UNO', w / 2, 47, w - 24) });
+  const sign = canvasTex(512, 64, (g, w, h) => { g.fillStyle = '#1b2328'; g.fillRect(0, 0, w, h); g.fillStyle = '#d6ff60'; g.font = 'italic 900 44px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('CURVAS DO PARÁ · COPA CURVAS', w / 2, 47, w - 24) });
   for (const z of [-.36, .36]) { const pl = new THREE.Mesh(new THREE.PlaneGeometry(span * .7, 1), new THREE.MeshBasicMaterial({ map: sign, toneMapped: false })); pl.position.set(-span * .1, 7.4, z); if (z < 0) pl.rotation.y = Math.PI; grp.add(pl) }
   for (let i = 0; i < 5; i++) {
     const box = new THREE.Mesh(new THREE.BoxGeometry(.7, .7, .3), M.dark); box.position.set(span * .3 + i * .85 - 1.6, 6.1, -.25); grp.add(box);
@@ -561,12 +563,75 @@ function makeUno(color, num, ring, ladder) {
 }
 const blobTex = canvasTex(128, 64, (g, w, h) => { const gr = g.createRadialGradient(64, 32, 4, 64, 32, 60); gr.addColorStop(0, 'rgba(0,0,0,.65)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.save(); g.scale(1, .5); g.fillRect(0, 0, w, h * 2); g.restore() });
 
+// ======================================================================= CARROS COM FOTOS REAIS
+// Cada carro tem fotos de 8 ângulos; mostramos a foto do ângulo de onde a câmera vê o carro.
+// W largura, L comprimento, H altura (metros). Visões: f fr r rr b rl l fl (b = traseira).
+const FLEET = {
+  0: { label: 'Uno com escada', W: 1.55, L: 3.69, H: 1.44, views: ['b'] },
+  9: { label: 'Logan', W: 1.74, L: 4.29, H: 1.53 },
+  16: { label: 'Creta', W: 1.79, L: 4.3, H: 1.63 },
+  19: { label: 'Civic Si', W: 1.75, L: 4.5, H: 1.43 },
+  20: { label: 'up! TSI', W: 1.65, L: 3.6, H: 1.5 },
+  21: { label: 'Etios', W: 1.7, L: 3.78, H: 1.51 },
+  22: { label: 'BYD Dolphin', W: 1.77, L: 4.29, H: 1.57 },
+  23: { label: 'Corsa Wind', W: 1.61, L: 3.73, H: 1.42 },
+  24: { label: 'Parati', W: 1.62, L: 4.15, H: 1.42 },
+  25: { label: 'Sandero RS', W: 1.73, L: 4.07, H: 1.52 },
+  26: { label: 'Lancer Evo', W: 1.81, L: 4.5, H: 1.48 },
+  27: { label: 'T-Cross', W: 1.76, L: 4.2, H: 1.58 },
+};
+const VIEW_ANG = { f: 0, fr: 45, r: 90, rr: 135, b: 180, rl: -135, l: -90, fl: -45 };
+const MIRROR = { fr: 'fl', fl: 'fr', r: 'l', l: 'r', rr: 'rl', rl: 'rr' };
+const texLoader = new THREE.TextureLoader(), texCache = {};
+function carTex(id, v) {
+  const k = id + '_' + v; if (texCache[k]) return texCache[k];
+  const t = texLoader.load('cars/' + k + '.webp', () => { t.userData.ok = true; t.userData.aspect = t.image.width / t.image.height });
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.userData.aspect = 1; return texCache[k] = t;
+}
+for (const id in FLEET) { const c = FLEET[id]; c.views = c.views || Object.keys(VIEW_ANG); for (const v of c.views) carTex(id, v) }
+const bbGeo = new THREE.PlaneGeometry(1, 1); bbGeo.translate(0, .5, 0);
+const shadowMat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+function makePhotoCar(id, opacity = 1) {
+  const spec = FLEET[id], car = new THREE.Group();
+  // sombra do sol com o formato do carro (o corpo é invisível)
+  const proxy = new THREE.Mesh(unoGeo, shadowMat); proxy.scale.set(spec.L / 3.76, spec.H / 1.42, spec.W / 1.55); proxy.castShadow = opacity === 1; car.add(proxy);
+  const blob = new THREE.Mesh(new THREE.PlaneGeometry(spec.L * 1.12, spec.W * 1.3), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false, opacity: .8 * opacity }));
+  blob.rotation.x = -Math.PI / 2; blob.position.y = .03; car.add(blob);
+  const mat = new THREE.MeshBasicMaterial({ transparent: true, alphaTest: .12, opacity, depthWrite: opacity === 1, side: THREE.DoubleSide });
+  const bb = new THREE.Mesh(bbGeo, mat); bb.renderOrder = 1; scene.add(bb);
+  car.userData = { id, spec, bb, mat, view: '', tint: new THREE.Color(1, 1, 1) };
+  return car;
+}
+const _cv = new THREE.Vector3();
+// escolhe a foto do ângulo certo e vira o quadro para a câmera
+function updatePhoto(car, heading, bounce) {
+  const ud = car.userData; if (!ud.bb) return;
+  const p = car.position, dx = camera.position.x - p.x, dz = camera.position.z - p.z;
+  const fx = Math.cos(heading), fz = Math.sin(heading);
+  // ângulo da câmera no referencial do carro: 0 frente, +90 direita, 180 traseira
+  const fwd = dx * fx + dz * fz, right = -dx * fz + dz * fx;
+  const phi = Math.atan2(right, fwd) * 180 / Math.PI;
+  let best = ud.view, bd = 1e9;
+  for (const v in VIEW_ANG) { let d = Math.abs(((phi - VIEW_ANG[v]) % 360 + 540) % 360 - 180); if (v === ud.view) d -= 9; if (d < bd) { bd = d; best = v } }
+  ud.view = best;
+  let use = best, flip = false;
+  if (!ud.spec.views.includes(use)) { if (MIRROR[use] && ud.spec.views.includes(MIRROR[use])) { use = MIRROR[use]; flip = true } else { let b2 = 'b', d2 = 1e9; for (const v of ud.spec.views) { const d = Math.abs(((VIEW_ANG[v] - VIEW_ANG[best]) % 360 + 540) % 360 - 180); if (d < d2) { d2 = d; b2 = v } } use = b2 } }
+  const t = carTex(ud.id, use); if (ud.mat.map !== t) { ud.mat.map = t; ud.mat.needsUpdate = true }
+  const a = t.userData.aspect || 1, S = ud.spec;
+  let w, h;
+  if (use === 'f' || use === 'b') { w = S.W * 1.1; h = w / a } else if (use === 'l' || use === 'r') { w = S.L * 1.02; h = w / a } else { h = S.H * 1.06; w = h * a }
+  ud.bb.scale.set(flip ? -w : w, h, 1);
+  ud.bb.position.set(p.x, p.y + .02 + (bounce || 0), p.z);
+  ud.bb.rotation.set(0, Math.atan2(dx, dz), 0);
+  ud.bb.visible = car.visible && t.userData.ok === true;
+  ud.mat.color.copy(ud.tint);
+}
+
 // ======================================================================= CORRIDA
-const DRIVERS = [
-  ['Duda', 0x1f5fbf, 7, '#1f5fbf', 1.0], ['Beto Turbo', 0xc8302a, 22, '#c8302a', .99], ['Japa', 0xf4f4f0, 3, '#e24c3a', .985], ['Patrick', 0x2e3338, 72, '#d6ff60', .975],
-  ['Sandro', 0x9fc2e0, 18, '#2c7be0', .97], ['Kelly Nitro', 0x8e44ad, 9, '#8e44ad', .96], ['Dona Lúcia', 0x1d8a4c, 44, '#1d8a4c', .955], ['Seu Raimundo', 0xa0522d, 61, '#a0522d', .945], ['Fabian', 0xd9d9d9, 5, '#555', .94]
-];
-const S = { laps: 3, diff: 1, tod: 'day', assist: 1 };
+// [nome, carro preferido, habilidade]
+const DRIVERS = [['Duda', 26, 1.0], ['Beto Turbo', 19, .99], ['Sandro', 27, .985], ['Patrick', 16, .975], ['Japa', 25, .97], ['Kelly Nitro', 22, .96], ['Fabian', 21, .955], ['Dona Lúcia', 20, .95], ['Seu Raimundo', 24, .945], ['Lu', 23, .94], ['Arnaldo', 9, .94]];
+const S = { laps: 3, diff: 1, tod: 'day', assist: 1, car: 0 };
+try { const c = +localStorage.getItem('c3d-car'); if (FLEET[c]) S.car = c } catch (e) { }
 const PLAYER = { name: 'Você', color: 0xffb400, num: 11 };
 const cars = []; // {name, me, obj, s, d, psi, v, lap, prog, finish, skill, laneOff, ...}
 let ghost = null, ghostObj = null, rec = [];
@@ -577,28 +642,28 @@ const keys = new Set();
 const input = { steer: 0, thr: 0, brk: 0 };
 function difficultyMu() { return [.9, .96, 1.0, 1.04][S.diff] }
 function setupRace() {
-  for (const c of cars) scene.remove(c.obj);
+  for (const c of cars) { scene.remove(c.obj); scene.remove(c.obj.userData.bb) }
   cars.length = 0;
   const mu = 1.12 * difficultyMu();
   aiProfile = speedProfile(mu, VMAX * [.93, .975, 1.0, 1.02][S.diff], 2.6, 8.4);
   const grid = [];
   for (let n = 0; n < 10; n++) grid.push([TRACK.startS - 10 - Math.floor(n / 2) * 8, (n % 2 ? -1 : 1) * 2.6]);
-  const order = DRIVERS.slice().sort((a, b) => b[4] - a[4]);
+  // o carro que você escolheu sai da lista; ficam 9 adversários, cada um com o seu carro
+  const order = DRIVERS.filter(d => d[1] !== S.car).slice(0, 9);
   // você larga em 7º
   let gi = 0;
   for (let n = 0; n < 10; n++) {
     let c;
-    if (n === 6) c = { name: PLAYER.name, me: true, obj: makeUno(PLAYER.color, PLAYER.num, '#0b1114', true), skill: 1 };
-    else { const dv = order[gi++]; c = { name: dv[0], me: false, obj: makeUno(dv[1], dv[2], dv[3], false), skill: dv[4] } }
+    if (n === 6) c = { name: PLAYER.name, me: true, obj: makePhotoCar(S.car), skill: 1 };
+    else { const dv = order[gi++]; c = { name: dv[0], me: false, obj: makePhotoCar(dv[1]), skill: dv[2] } }
     Object.assign(c, { s: grid[n][0], d: grid[n][1], psi: 0, v: 0, lap: -1, lastS: grid[n][0], finish: 0, laneOff: 0, yaw: 0, steer: 0, prog: 0, hitT: 0 });
     // as largadas atrás da linha contam a 1ª passagem como início da volta 1
-    scene.add(c.obj); cars.push(c);
+    c.obj.userData.tint.copy(photoTint); scene.add(c.obj); cars.push(c);
   }
   race = { ...race, t: 0, phase: 'grid', lightsT: 0, lightsN: 0, goAt: 0, lapStart: 0, lastLap: 0, bestLap: 0, finishOrder: [], lapsDone: 0 };
   try { ghost = JSON.parse(localStorage.getItem('c3d-ghost-vale') || 'null') } catch (e) { ghost = null }
-  if (ghostObj) scene.remove(ghostObj);
-  ghostObj = makeUno(0x7fe7ff, 'G', '#7fe7ff', true);
-  ghostObj.traverse(o => { if (o.material) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = .32; o.material.depthWrite = false } o.castShadow = false });
+  if (ghostObj) { scene.remove(ghostObj); scene.remove(ghostObj.userData.bb) }
+  ghostObj = makePhotoCar(S.car, .38); ghostObj.userData.tint.setRGB(.75, 1, 1.2);
   ghostObj.visible = false; scene.add(ghostObj);
   rec = [];
   updateBoard(true);
@@ -710,14 +775,14 @@ function placeCar(c) {
   const o = c.obj, h = P0.h + c.psi;
   o.position.set(P0.x, P0.y + .02, P0.z);
   o.rotation.set(0, -h, 0);
-  const ud = o.userData;
-  // inclinação da carroceria nas curvas e na freada
-  const lat = c.v * c.v * (curv(c.s) + (c.steer || 0) * .2) * .0022;
-  ud.body.rotation.x = clamp(-lat, -.06, .06);
-  ud.body.rotation.z = clamp((c.me ? (input.brk * .025 - input.thr * .012) : 0) + (P0.grade || 0) * -.6, -.08, .08);
-  ud.spin += c.v * (1 / 60) / UNO.r;
-  for (const w of ud.wheels) { w.w.rotation.z = -ud.spin; if (w.front) w.steer.rotation.y = -(c.steer || 0) * 1.4 }
-  ud.tailMat.emissiveIntensity = (c.me ? input.brk > .1 : c.braking) ? 3 : .35;
+  c.heading = h;
+  // leve balanço da suspensão (zebra e brita sacodem mais)
+  const i = idx(c.s)[0], onKerb = Math.abs(c.d) > W - .3 && Math.abs(c.d) < W + 1.2 && (kerbIn[i] || kerbOut[i]);
+  c.bounce = (onKerb ? .035 : c.gravel ? .05 : .008) * Math.sin(race.t * (onKerb ? 38 : 21) + c.s) * Math.min(1, c.v / 10);
+}
+function updatePhotos() {
+  for (const c of cars) updatePhoto(c.obj, c.heading || 0, c.bounce);
+  if (ghostObj) updatePhoto(ghostObj, ghostObj.userData.heading || 0, 0);
 }
 function updateCamera(dt) {
   const p = me(); if (!p) return;
@@ -754,6 +819,7 @@ function readInput(dt) {
   // controle / volante (Gamepad API)
   const gps = navigator.getGamepads ? navigator.getGamepads() : [];
   for (const gp of gps) { if (!gp) continue; const ax = gp.axes[0] || 0; if (Math.abs(ax) > .06) st = -ax; const rt = gp.buttons[7]?.value || 0, lt = gp.buttons[6]?.value || 0; if (rt > .05) th = rt; if (lt > .05) br = lt; if (gp.buttons[0]?.pressed) th = 1; if (gp.buttons[1]?.pressed) br = 1; }
+  st = -st; // no referencial da pista, ângulo positivo vira para a direita da tela
   // teclado: o volante "anda" até o batente, em vez de pular
   const digital = Math.abs(st) === 1 && !gps.some(g => g && Math.abs(g.axes[0] || 0) > .06);
   input.steer = digital ? input.steer + (st - input.steer) * Math.min(1, dt * 5) : st;
@@ -761,7 +827,7 @@ function readInput(dt) {
   if (st === 0) input.steer *= Math.pow(.0005, dt);
   input.thr = th; input.brk = br;
 }
-function cycleCam() { race.cam = (race.cam + 1) % 3; $('bCam').textContent = ['Câmera: traseira', 'Câmera: alta', 'Câmera: capô'][race.cam] }
+function cycleCam() { race.cam = (race.cam + 1) % 3; $('bCam').textContent = ['Câmera: traseira', 'Câmera: alta', 'Câmera: piloto'][race.cam] }
 $('bCam').onclick = cycleCam; $('bPause').onclick = () => togglePause();
 function togglePause() { if (race.phase !== 'race' && race.phase !== 'grid') return; race.paused = !race.paused; $('paused').hidden = !race.paused }
 $('pResume').onclick = () => togglePause();
@@ -890,7 +956,7 @@ function step(dt) {
     const a = ghost.p[lo], b = ghost.p[hi], f = clamp((lapT - a[0]) / Math.max(.01, b[0] - a[0]), 0, 1);
     if (lapT < ghost.p[ghost.p.length - 1][0]) {
       const s = TRACK.startS + a[1] + (b[1] - a[1]) * f, d = a[2] + (b[2] - a[2]) * f, psi = a[3] + (b[3] - a[3]) * f;
-      trackAt(s, d, P0); ghostObj.position.set(P0.x, P0.y + .02, P0.z); ghostObj.rotation.set(0, -(P0.h + psi), 0);
+      trackAt(s, d, P0); ghostObj.position.set(P0.x, P0.y + .02, P0.z); ghostObj.rotation.set(0, -(P0.h + psi), 0); ghostObj.userData.heading = P0.h + psi;
       const dist = Math.hypot(P0.x - p.obj.position.x, P0.z - p.obj.position.z); ghostObj.visible = dist > 6;
     } else ghostObj.visible = false;
   } else if (ghostObj) ghostObj.visible = false;
@@ -903,7 +969,7 @@ function frame(now) {
   // passos fixos de física para estabilidade
   let acc = dt; while (acc > 1e-4) { const h = Math.min(1 / 120, acc); step(h); acc -= h }
   if (race.phase === 'menu') menuCam(dt); else { updateCamera(dt); updateHUD() } sfx.tick(me(), race.paused);
-  renderer.render(scene, camera);
+  updatePhotos(); renderer.render(scene, camera);
   frames++; fpsT += dt; if (fpsT > 2) { fps = frames / fpsT; frames = 0; fpsT = 0; adaptQuality() }
 }
 // qualidade automática: se o aparelho não aguentar, reduz a resolução
@@ -915,7 +981,7 @@ function adaptQuality() {
 }
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix() }
 addEventListener('resize', resize);
-function toMenu() { race.phase = 'menu'; document.body.classList.remove('racing'); $('result').hidden = true; $('menu').hidden = false; sfx.mute(); menuCam() }
+function toMenu() { race.phase = 'menu'; if (cars.length && cars.some(c => c.lap > -1 || c.finish)) setupRace(); for (const c of cars) placeCar(c); document.body.classList.remove('racing'); $('result').hidden = true; $('menu').hidden = false; sfx.mute(); menuCam() }
 let menuT = 0;
 function menuCam(dt = 0) {
   menuT += dt; const a = menuT * .05;
@@ -939,7 +1005,8 @@ function showResult() {
   $('result').hidden = false; document.body.classList.remove('racing');
 }
 $('rAgain').onclick = begin; $('rMenu').onclick = toMenu;
-for (const seg of document.querySelectorAll('.seg')) seg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); const k = seg.dataset.k; S[k] = k === 'tod' ? b.dataset.v : +b.dataset.v });
+{ const box = $('carPick'); box.innerHTML = Object.entries(FLEET).map(([id, c]) => '<button type="button" data-v="' + id + '"' + (+id === S.car ? ' class="on"' : '') + '><img src="cars/' + id + '_' + (c.views.includes('fl') ? 'fl' : 'b') + '.webp" alt="" loading="lazy"><span>' + c.label + '</span></button>').join('') }
+for (const seg of document.querySelectorAll('.seg')) seg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); const k = seg.dataset.k; S[k] = k === 'tod' ? b.dataset.v : +b.dataset.v; if (k === 'car') { try { localStorage.setItem('c3d-car', S.car) } catch (e) { } setupRace(); for (const c of cars) placeCar(c) } });
 $('goBtn').onclick = begin;
 if (window.parent !== window || location.protocol === 'blob:') $('backLink').href = 'https://profarnaldooliveira-cmd.github.io/curvas-do-para/';
 if (TOUCH) S.assist = 1;
@@ -969,4 +1036,4 @@ try {
 } catch (e) { $('load').textContent = 'Não foi possível montar a pista neste aparelho: ' + e.message; console.error(e) }
 if (!TEST) requestAnimationFrame(frame);
 // gancho de testes (?test)
-window.C3D = { scene, people, set auto(v) { autoPilot = v }, S, get race() { return race }, cars, begin, step: (n = 60, dt = 1 / 60) => { for (let i = 0; i < n; i++) { let a = dt; while (a > 1e-4) { const h = Math.min(1 / 120, a); step(h); a -= h } updateCamera(dt) } updateHUD() }, render: () => { if (race.phase === 'menu') menuCam(0); else updateCamera(1 / 60); renderer.render(scene, camera); return renderer.info.render.calls + ' draws, ' + (renderer.info.render.triangles / 1000 | 0) + 'k tris' }, input, keys, TR, me, cycleCam, setTime, trackAt, lineD, aiProfile: () => aiProfile, renderer };
+window.C3D = { camera, FLEET, texCache, scene, people, set auto(v) { autoPilot = v }, S, get race() { return race }, cars, begin, step: (n = 60, dt = 1 / 60) => { for (let i = 0; i < n; i++) { let a = dt; while (a > 1e-4) { const h = Math.min(1 / 120, a); step(h); a -= h } updateCamera(dt) } updateHUD() }, render: () => { if (race.phase === 'menu') menuCam(0); else updateCamera(1 / 60); updatePhotos(); renderer.render(scene, camera); return renderer.info.render.calls + ' draws, ' + (renderer.info.render.triangles / 1000 | 0) + 'k tris' }, input, keys, TR, me, cycleCam, setTime, trackAt, lineD, aiProfile: () => aiProfile, renderer };

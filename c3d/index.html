@@ -65,7 +65,7 @@ body:not(.racing) .hud.r{display:none!important}
 <div class="hud r" id="board"><div class="ph"><b id="bPos">–</b><span id="bTot">/ 10</span></div><ol id="bList"></ol></div>
 <div class="hud r" id="cluster"><div id="rpm"></div><div class="m"><div><b id="cSpd">0</b><small>km/h</small></div><div class="g"><b id="cGear">N</b><small>marcha</small></div></div></div>
 <canvas class="hud r" id="map" width="300" height="220"></canvas>
-<div class="hud r box" id="laps"><span><b style="color:var(--lime)">Copa Uno</b></span><span>Última <i id="lLast">—</i></span><span id="lBestRow">Melhor <i id="lBest">—</i></span><span>Recorde <i id="lRec">—</i></span></div>
+<div class="hud r box" id="laps"><span><b style="color:var(--lime)">Copa Curvas</b></span><span>Última <i id="lLast">—</i></span><span id="lBestRow">Melhor <i id="lBest">—</i></span><span>Recorde <i id="lRec">—</i></span></div>
 <div class="hud" id="banner"></div><div class="hud" id="warn">FORA DA PISTA</div>
 <div class="hud" id="lightsHud"><i></i><i></i><i></i><i></i><i></i></div>
 
@@ -111,14 +111,18 @@ body.touch #cluster .m b{font-size:26px}
 .ghost{display:block;width:100%;min-height:44px;margin-top:8px;border-radius:10px;border:1px solid #ffffff33;background:#ffffff0d;color:#eef3f5;font:inherit;font-weight:700;cursor:pointer;text-align:center;text-decoration:none;line-height:44px}
 .keys{font-size:12px;color:#9fb0b7;margin-top:10px}
 #load{font-size:13px;color:#9fb0b7;margin-top:8px}
+#carPick{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+#carPick button{display:grid;gap:2px;justify-items:center;padding:6px 4px;font-size:12px}
+#carPick img{height:46px;max-width:100%;object-fit:contain}
 table.res{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 table.res td{padding:6px 6px;border-bottom:1px solid #ffffff14}table.res td:last-child{text-align:right}
 table.res tr.me td{color:var(--lime);font-weight:800;background:#d6ff6012}
 </style>
 <div class="ov" id="menu"><div class="card">
   <small class="k">CURVAS DO PARÁ · CIRCUITOS 3D (BETA)</small>
-  <h1>Copa Uno <span>3D</span></h1>
-  <p>Seu Uno com escada contra 9 adversários no <b>Autódromo Vale do Sol</b>, inspirado em Interlagos: S logo após a largada, Reta Oposta em descida, miolo travado e a Subida dos Boxes.</p>
+  <h1>Copa Curvas <span>3D</span></h1>
+  <p>Carros de verdade, com fotos reais, contra 9 adversários no <b>Autódromo Vale do Sol</b>, inspirado em Interlagos: S logo após a largada, Reta Oposta em descida, miolo travado e a Subida dos Boxes.</p>
+  <h3>Seu carro</h3><div class="seg cars" data-k="car" id="carPick"></div>
   <h3>Voltas</h3><div class="seg" data-k="laps"><button type="button" data-v="2">2</button><button type="button" data-v="3" class="on">3</button><button type="button" data-v="5">5</button></div>
   <h3>Adversários</h3><div class="seg" data-k="diff"><button type="button" data-v="0">Fácil</button><button type="button" data-v="1" class="on">Médio</button><button type="button" data-v="2">Difícil</button><button type="button" data-v="3">Pro</button></div>
   <h3>Horário</h3><div class="seg" data-k="tod"><button type="button" data-v="day" class="on">Dia</button><button type="button" data-v="dusk">Fim de tarde</button></div>
@@ -139,6 +143,6 @@ table.res tr.me td{color:var(--lime);font-weight:800;background:#d6ff6012}
 <div class="ov" id="paused" hidden><div class="card"><h1>Pausa</h1><button type="button" class="go" id="pResume">Continuar</button><button type="button" class="ghost" id="pQuit">Sair da corrida</button></div></div>
 
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
-<script type="module" src="./g-aa82f54e03.js"></script>
+<script type="module" src="./g-b3fca9b137.js"></script>
 </body>
 </html>
